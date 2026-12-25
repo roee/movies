@@ -2,7 +2,9 @@ import { OWNER } from "./config";
 import { Role, Site, Title, byMine, count, groupBy, mean, plural } from "./data";
 
 /** One card of the front-page carousel: `films` or `people` are the big picture, `more` a row of small posters. */
-export type Fact = { label: string; title: string; detail: string; to: string; films?: Title[]; people?: number[]; more?: Title[] };
+export type Fact = { label: string; title: string; detail: string; to: string; films?: Title[]; people?: number[]; more?: Title[]; runners?: Runner[] };
+/** Second and third place, shown beside the winner. */
+export type Runner = { name: string; detail: string; to: string; people: number[] };
 
 const few = (ts: Title[]) => [...ts].sort(byMine).slice(0, 5);
 
@@ -27,7 +29,7 @@ export const LISTS: Record<string, { title: string; lead: string; pick: (ts: Tit
 };
 
 const ranked = (titles: Title[], role: Role) => [...groupBy(titles, (t) => t[role])].map(([p, ts]) => ({ p, ts, avg: mean(ts.map((t) => t.mine)) }));
-const most = (titles: Title[], role: Role) => ranked(titles, role).sort((a, b) => b.ts.length - a.ts.length || b.avg - a.avg)[0];
+const most = (titles: Title[], role: Role) => ranked(titles, role).sort((a, b) => b.ts.length - a.ts.length || b.avg - a.avg);
 
 export function facts({ people, titles }: Site): Fact[] {
   const out: Fact[] = [];
@@ -42,18 +44,28 @@ export function facts({ people, titles }: Site): Fact[] {
   const lucky = best[Math.floor(Math.random() * best.length)];
   out.push({ label: `Pulled from ${plural(best.length, `perfect ${top}`)}`, title: lucky.title, detail: String(lucky.year), to: `#/film/${lucky.id}`, films: [lucky], more: few(titles.filter((t) => t !== lucky && t.director.some((d) => lucky.director.includes(d)))) });
 
-  const director = most(titles, "director");
-  person("Most-watched director", director, plural(director?.ts.length ?? 0, "movie"));
+  const podium = (label: string, role: Role) => {
+    const [first, ...rest] = most(titles, role);
+    if (!first) return undefined;
+    person(label, first, plural(first.ts.length, "movie"));
+    out[out.length - 1].runners = rest.slice(0, 2).map(({ p, ts }) => ({ name: people[p][1], detail: plural(ts.length, "movie"), to: `#/person/${people[p][0]}`, people: [p] }));
+    return first;
+  };
+  const director = podium("Most-watched director", "director");
   list("Boldest defence", "defended", versus);
-  const actor = most(titles, "actor"), actress = most(titles, "actress");
-  person("Most-watched actor", actor, plural(actor?.ts.length ?? 0, "movie"));
-  person("Most-watched actress", actress, plural(actress?.ts.length ?? 0, "movie"));
+  podium("Most-watched actor", "actor");
+  podium("Most-watched actress", "actress");
 
   const pairs = groupBy(titles, (t) => t.director.flatMap((d) => [...t.actor, ...t.actress].filter((a) => a !== d).map((a) => `${d}/${a}`)));
-  const duo = [...pairs].sort((a, b) => b[1].length - a[1].length)[0];
-  if (duo) {
-    const [d, a] = duo[0].split("/").map(Number);
-    out.push({ label: "Favourite double act", title: `${people[d][1]} and ${people[a][1]}`, detail: `${plural(duo[1].length, "movie")} together`, to: `#/duo/${people[d][0]}/${people[a][0]}`, people: [d, a], more: few(duo[1]) });
+  // Two people who direct and act for each other would show up both ways round; keep the first.
+  const met = new Set<string>();
+  const duos = [...pairs].map(([k, ts]) => ({ pair: k.split("/").map(Number), ts, avg: mean(ts.map((t) => t.mine)) }))
+    .sort((a, b) => b.ts.length - a.ts.length || b.avg - a.avg)
+    .filter(({ pair }) => { const k = [...pair].sort().join(); return !met.has(k) && met.add(k); })
+    .slice(0, 3).map(({ pair, ts }) => ({ name: pair.map((p) => people[p][1]).join(" and "), detail: `${plural(ts.length, "movie")} together`, to: `#/duo/${pair.map((p) => people[p][0]).join("/")}`, people: pair, ts }));
+  if (duos.length) {
+    const [{ name, detail, to, people: pair, ts }, ...runners] = duos;
+    out.push({ label: "Favourite double act", title: name, detail, to, people: pair, more: few(ts), runners });
   }
   list("Coldest shoulder", "snubbed", versus);
   const loved = ranked(titles, "director").filter((r) => r.ts.length >= 5 && r.p !== director?.p).sort((a, b) => b.avg - a.avg || b.ts.length - a.ts.length)[0];

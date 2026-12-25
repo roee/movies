@@ -1,6 +1,6 @@
 # Movies
 
-Interactive statistics from the movies you've rated on IMDb: a rotating card of ten facts about your taste, an auditorium with
+Interactive statistics from the movies you've rated on IMDb: a rotating card of ten facts about your taste (with the runners-up), an auditorium with
 one seat per movie and a magnifying glass that shows the posters, a page for every movie and person, your scores against IMDb's, your most-watched people, your strongest decade, breakdowns by decade and genre, and a six-degrees link finder.
 
 ## Make one for yourself

@@ -26,14 +26,24 @@ export function Marquee({ site }: { site: Site }) {
         {cards.map((f, i) => {
           const file = f.films?.[0].poster ?? (f.people && site.people[f.people[0]][2]?.file);
           return (
-            <a key={f.label} href={f.to} className={i === at ? "card on" : "card"}>
+            <div key={f.label} className={`${i === at ? "card on" : "card"}${f.runners?.length ? " ranked" : ""}`}>
               {file && <img className="backdrop" src={imageUrl(file)} alt="" />}
-              <span className={`shot of${(f.people ?? f.films)!.length}`}>{f.people?.map((p) => <Face key={p} site={site} p={p} />)}{f.films?.map((t) => <Poster key={t.id} t={t} />)}</span>
-              <span className="words">
-                <span>{f.label}</span><b>{f.title}</b><span className="detail">{f.detail}</span>
-                {f.more && f.more.length > 0 && <span className="extras" aria-hidden="true">{f.more.map((t) => <Poster key={t.id} t={t} />)}</span>}
-              </span>
-            </a>
+              <a className="lead-card" href={f.to}>
+                <span className={`shot of${(f.people ?? f.films)!.length}`}>{f.people?.map((p) => <Face key={p} site={site} p={p} />)}{f.films?.map((t) => <Poster key={t.id} t={t} />)}</span>
+                <span className="words">
+                  <span>{f.label}</span><b>{f.title}</b><span className="detail">{f.detail}</span>
+                  {f.more && f.more.length > 0 && <span className="extras" aria-hidden="true">{f.more.map((t) => <Poster key={t.id} t={t} />)}</span>}
+                </span>
+              </a>
+              {f.runners && f.runners.length > 0 && <ol className="runners" start={2}>
+                {f.runners.map((r, n) => (
+                  <li key={r.to}><a href={r.to}>
+                    <span className="runner-faces">{r.people.map((p) => <Face key={p} site={site} p={p} />)}</span>
+                    <span><b>No. {n + 2}</b> {r.name}<small>{r.detail}</small></span>
+                  </a></li>
+                ))}
+              </ol>}
+            </div>
           );
         })}
       </div>
