@@ -3,8 +3,8 @@ import prompt from "../PROMPT.md?raw";
 import { Auditorium } from "./Auditorium";
 import { Breakdown, Degrees, Regulars, Versus } from "./charts";
 import { OWNER, REPO } from "./config";
-import { facts } from "./facts";
-import { Face, Poster, Wall } from "./images";
+import { Wall } from "./images";
+import { Marquee } from "./Marquee";
 import { Page } from "./pages";
 import { Palettes } from "./Palettes";
 import { PALETTES, applyTheme, savePalette, savedPalette, theme } from "./theme";
@@ -63,21 +63,6 @@ function MakeYours() {
       </div>
       <pre tabIndex={0}>{text}</pre>
     </section>
-  );
-}
-
-/** Ten things worth knowing, each a picture that opens its own page. */
-function Gallery({ site }: { site: Site }) {
-  const tiles = useMemo(() => facts(site), [site]);
-  return (
-    <ul className="gallery">
-      {tiles.map((f) => (
-        <li key={f.label}><a href={f.to}>
-          <span className="shot">{f.people?.map((p) => <Face key={p} site={site} p={p} />)}{f.films?.map((t) => <Poster key={t.id} t={t} />)}</span>
-          <span className="words"><small>{f.label}</small><b>{f.title}</b><span>{f.detail}</span></span>
-        </a></li>
-      ))}
-    </ul>
   );
 }
 
@@ -158,7 +143,7 @@ export function App() {
           <h1>{OWNER} has rated {count(site.titles.length)} movies. Every one gets a seat.</h1>
           <Palettes tens={tens} value={palette} set={(id) => { setPalette(id); savePalette(id); }} />
         </div>
-        <Gallery site={site} />
+        <Marquee site={site} />
         <h2>The house</h2>
         <div className="row filters">
           <label>Genre <select id="genre" value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>

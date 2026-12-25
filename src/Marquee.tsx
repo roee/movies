@@ -1,0 +1,52 @@
+import { useMemo, useRef, useState } from "react";
+import { Site } from "./data";
+import { facts } from "./facts";
+import { Face, Poster, imageUrl } from "./images";
+
+/**
+ * One fact at a time on a wide card. The filling dot is the clock: when its animation ends the next fact comes in, so
+ * pausing it (hover, keyboard focus, the button) pauses everything, and with reduced motion nothing moves by itself.
+ */
+export function Marquee({ site }: { site: Site }) {
+  const cards = useMemo(() => facts(site), [site]);
+  const [at, setAt] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const swipe = useRef<number | null>(null);
+  const go = (n: number) => setAt((n + cards.length) % cards.length);
+
+  return (
+    <section className={paused ? "marquee paused" : "marquee"} aria-roledescription="carousel" aria-label="Ten facts"
+      onTouchStart={(e) => { swipe.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        const moved = e.changedTouches[0].clientX - (swipe.current ?? 0);
+        if (swipe.current !== null && Math.abs(moved) > 45) go(at + (moved < 0 ? 1 : -1));
+        swipe.current = null;
+      }}>
+      <div className="reel">
+        {cards.map((f, i) => {
+          const file = f.films?.[0].poster ?? (f.people && site.people[f.people[0]][2]?.file);
+          return (
+            <a key={f.label} href={f.to} className={i === at ? "card on" : "card"}>
+              {file && <img className="backdrop" src={imageUrl(file)} alt="" />}
+              <span className={`shot of${(f.people ?? f.films)!.length}`}>{f.people?.map((p) => <Face key={p} site={site} p={p} />)}{f.films?.map((t) => <Poster key={t.id} t={t} />)}</span>
+              <span className="words">
+                <span>{f.label}</span><b>{f.title}</b><span className="detail">{f.detail}</span>
+                {f.more && f.more.length > 0 && <span className="extras" aria-hidden="true">{f.more.map((t) => <Poster key={t.id} t={t} />)}</span>}
+              </span>
+            </a>
+          );
+        })}
+      </div>
+      <div className="controls">
+        <button onClick={() => go(at - 1)} aria-label="Previous fact">←</button>
+        {cards.map((f, i) => (
+          <button key={f.label} className="pip" aria-label={f.label} aria-current={i === at || undefined} onClick={() => go(i)}>
+            <i>{i === at && <i className="fill" onAnimationEnd={() => go(at + 1)} />}</i>
+          </button>
+        ))}
+        <button onClick={() => go(at + 1)} aria-label="Next fact">→</button>
+        <button className="hold" onClick={() => setPaused(!paused)}>{paused ? "Play" : "Pause"}</button>
+      </div>
+    </section>
+  );
+}

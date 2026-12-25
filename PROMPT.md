@@ -1,6 +1,6 @@
 Build me my own copy of the movie statistics site at {{REPO}}, using my IMDb ratings.
 
-What I should end up with: a site running on my computer that opens with a gallery of ten facts about my taste (a random top movie, my most-watched director, my boldest disagreement with IMDb and so on), each opening its own page; one cinema seat per movie I've rated, with a magnifying glass that shows the posters; a page for every movie and person; my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, a searchable list, and a picker that re-colours the whole page after any movie I rated 10.
+What I should end up with: a site running on my computer that opens with a card that rotates through ten facts about my taste (a random top movie, my most-watched director, my boldest disagreement with IMDb and so on), each opening its own page; one cinema seat per movie I've rated, with a magnifying glass that shows the posters; a page for every movie and person; my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, a searchable list, and a picker that re-colours the whole page after any movie I rated 10.
 
 1. Clone the repo into a new folder and read README.md and AGENTS.md. You need Node 18 or newer.
 
@@ -20,6 +20,6 @@ What I should end up with: a site running on my computer that opens with a galle
 
 8. Then ask me whether I also want either of these, and explain what each involves:
    - A database copy: put my Supabase project ref in .env.local and run `npm run db`. It only touches a schema called "movies".
-   - Putting it online: run `npm run build` and upload the dist folder to a static host such as Cloudflare Pages. My ratings are public once it's online, and so are the posters. Tell me that most posters are copyrighted, so I can decide whether to include them (deleting data/posters.json and running `npm run data` leaves them out).
+   - Putting it online: run `npm run build` and upload the dist folder to a static host such as Cloudflare Pages. dist/_headers makes browsers keep the pictures for 30 days on Cloudflare Pages and Netlify; on another host, set the same rule there. My ratings are public once it's online, and so are the posters. Tell me that most posters are copyrighted, so I can decide whether to include them (deleting data/posters.json and running `npm run data` leaves them out).
 
 Don't commit anything in data/ or public/data/, and don't publish anything without asking me first.

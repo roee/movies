@@ -1,6 +1,6 @@
 # Movies
 
-Interactive statistics from the movies you've rated on IMDb: a gallery of ten facts about your taste, an auditorium with
+Interactive statistics from the movies you've rated on IMDb: a rotating card of ten facts about your taste, an auditorium with
 one seat per movie and a magnifying glass that shows the posters, a page for every movie and person, your scores against IMDb's, your most-watched people, breakdowns by decade and genre, and a six-degrees link finder.
 
 ## Make one for yourself
@@ -52,7 +52,11 @@ licences, and each person's page credits the photographer. Posters come from Wik
 Wikipedia shows under fair use; they aren't in this repo, and whether to publish them on your own site is your call. To leave
 them out, delete `data/posters.json` and run `npm run data`. Anything without a picture gets a coloured card or initials.
 
-**Pages.** Addresses after `#/` open a movie, person, pair, year or ranked list. The ten gallery facts are in `src/facts.ts`.
+The pictures are saved copies in `public/data/img/`, so visitors get them from your site and never from Wikipedia.
+`public/_headers` tells browsers to keep them for 30 days; Cloudflare Pages and Netlify read that file, and other hosts need
+the same rule in their own settings.
+
+**Pages.** Addresses after `#/` open a movie, person, pair, year or ranked list. The ten facts on the rotating card are in `src/facts.ts`.
 
 **Rating dates.** IMDb shows only the date you last rated a title. If you add `data/watch-order.txt` (title ids
 from your watch history, sorted by "Date added", oldest first), titles you re-rated are spotted because they sit

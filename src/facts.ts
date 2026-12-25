@@ -1,8 +1,10 @@
 import { OWNER } from "./config";
 import { Role, Site, Title, byMine, count, groupBy, mean, plural } from "./data";
 
-/** One tile of the front-page gallery. Images are title or person indexes, drawn side by side. */
-export type Fact = { label: string; title: string; detail: string; to: string; films?: Title[]; people?: number[] };
+/** One card of the front-page carousel: `films` or `people` are the big picture, `more` a row of small posters. */
+export type Fact = { label: string; title: string; detail: string; to: string; films?: Title[]; people?: number[]; more?: Title[] };
+
+const few = (ts: Title[]) => [...ts].sort(byMine).slice(0, 5);
 
 const gap = (t: Title) => t.mine - (t.imdb ?? t.mine);
 const versus = (t: Title) => `${OWNER} says ${t.mine}, IMDb says ${t.imdb?.toFixed(1)}`;
@@ -30,15 +32,15 @@ const most = (titles: Title[], role: Role) => ranked(titles, role).sort((a, b) =
 export function facts({ people, titles }: Site): Fact[] {
   const out: Fact[] = [];
   const person = (label: string, hit: { p: number; ts: Title[] } | undefined, detail: string) =>
-    hit && out.push({ label, title: people[hit.p][1], detail, to: `#/person/${people[hit.p][0]}`, people: [hit.p] });
+    hit && out.push({ label, title: people[hit.p][1], detail, to: `#/person/${people[hit.p][0]}`, people: [hit.p], more: few(hit.ts) });
   const list = (label: string, id: string, detail: (t: Title) => string) => {
-    const [t] = LISTS[id].pick(titles);
-    if (t) out.push({ label, title: t.title, detail: detail(t), to: `#/list/${id}`, films: [t] });
+    const [t, ...rest] = LISTS[id].pick(titles);
+    if (t) out.push({ label, title: t.title, detail: detail(t), to: `#/list/${id}`, films: [t], more: rest.slice(0, 5) });
   };
 
   const top = Math.max(...titles.map((t) => t.mine)), best = titles.filter((t) => t.mine === top);
   const lucky = best[Math.floor(Math.random() * best.length)];
-  out.push({ label: `Pulled from ${plural(best.length, `perfect ${top}`)}`, title: lucky.title, detail: String(lucky.year), to: `#/film/${lucky.id}`, films: [lucky] });
+  out.push({ label: `Pulled from ${plural(best.length, `perfect ${top}`)}`, title: lucky.title, detail: String(lucky.year), to: `#/film/${lucky.id}`, films: [lucky], more: few(titles.filter((t) => t !== lucky && t.director.some((d) => lucky.director.includes(d)))) });
 
   const director = most(titles, "director");
   person("Most-watched director", director, plural(director?.ts.length ?? 0, "movie"));
@@ -51,13 +53,13 @@ export function facts({ people, titles }: Site): Fact[] {
   const duo = [...pairs].sort((a, b) => b[1].length - a[1].length)[0];
   if (duo) {
     const [d, a] = duo[0].split("/").map(Number);
-    out.push({ label: "Favourite double act", title: `${people[d][1]} and ${people[a][1]}`, detail: `${plural(duo[1].length, "movie")} together`, to: `#/duo/${people[d][0]}/${people[a][0]}`, people: [d, a] });
+    out.push({ label: "Favourite double act", title: `${people[d][1]} and ${people[a][1]}`, detail: `${plural(duo[1].length, "movie")} together`, to: `#/duo/${people[d][0]}/${people[a][0]}`, people: [d, a], more: few(duo[1]) });
   }
   list("Coldest shoulder", "snubbed", versus);
   const loved = ranked(titles, "director").filter((r) => r.ts.length >= 5 && r.p !== director?.p).sort((a, b) => b.avg - a.avg || b.ts.length - a.ts.length)[0];
   person("Most-loved director", loved, `${loved?.avg.toFixed(1)} average over ${loved?.ts.length} movies`);
   list("Best-kept secret", "gems", (t) => `From ${t.year}. Only ${count(t.votes!)} IMDb votes`);
   const year = [...groupBy(titles, (t) => [t.year])].filter(([, ts]) => ts.length >= 15).map(([y, ts]) => ({ y, ts, avg: mean(ts.map((t) => t.mine)) })).sort((a, b) => b.avg - a.avg)[0];
-  if (year) out.push({ label: "Golden year", title: String(year.y), detail: `${year.avg.toFixed(1)} average over ${year.ts.length} movies`, to: `#/year/${year.y}`, films: [...year.ts].sort(byMine).slice(0, 3) });
+  if (year) out.push({ label: "Golden year", title: String(year.y), detail: `${year.avg.toFixed(1)} average over ${year.ts.length} movies`, to: `#/year/${year.y}`, films: few(year.ts).slice(0, 1), more: few(year.ts).slice(1) });
   return out;
 }
