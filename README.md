@@ -1,6 +1,6 @@
 # Movies
 
-Interactive statistics from the movies you've rated on IMDb: a rotating card of ten facts about your taste (with the runners-up), an auditorium with
+Interactive statistics from the movies you've rated on IMDb: a carousel of ten facts about your taste (with the runners-up), an auditorium with
 one seat per movie and a magnifying glass that shows the posters, a page for every movie and person, your scores against IMDb's, your most-watched people, your strongest decade, breakdowns by decade and genre, and a six-degrees link finder.
 
 ## Make one for yourself
@@ -57,7 +57,7 @@ The pictures are saved copies in `public/data/img/`, so visitors get them from y
 the same rule in their own settings.
 
 **Pages.** Addresses after `#/` open a movie, person, pair, year, ranked list of movies, or full ranking
-(`#/top/director`, with `/loved` to rank by average; see `src/boards.ts`). The ten facts on the rotating card are in `src/facts.ts`.
+(`#/top/director`, with `/loved` to rank by average; see `src/boards.ts`). The ten facts in the carousel are in `src/facts.ts`.
 
 **Rating dates.** IMDb shows only the date you last rated a title. If you add `data/watch-order.txt` (title ids
 from your watch history, sorted by "Date added", oldest first), titles you re-rated are spotted because they sit

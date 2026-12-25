@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { OWNER } from "./config";
 import { Lens, Seat } from "./Lens";
 import { Theme } from "./theme";
@@ -13,12 +13,13 @@ const ORDERS: Record<string, [label: string, sort: (a: Title, b: Title) => numbe
   fresh: ["Newest films", (a, b) => b.year - a.year || byMine(a, b)],
 };
 
-/** Curved rows around the screen, split by two aisles, with the largest seats that fit everyone. */
-function seating(n: number, w: number): { seats: Seat[]; size: number; height: number } {
+/** Curved rows around the screen, split by two aisles, with the largest seats that fit everyone in w by h. */
+function seating(n: number, w: number, h: number): { seats: Seat[]; size: number; height: number } {
   const narrow = w < 700;
-  const half = narrow ? 0.35 : 0.5;
+  const half = narrow ? 0.35 : Math.min(0.5, Math.max(0.26, h / 1100)); // a lower room curves less
   const outer = (w / 2 - 10) / Math.sin(half);
-  const depth = narrow ? Math.min(440, outer * 0.6) : Math.min(450, outer * 0.42);
+  const fits = (h - 32 - outer * (1 - Math.cos(half))) / Math.cos(half);
+  const depth = Math.max(90, Math.min(fits, narrow ? Math.min(440, outer * 0.6) : 450));
   const inner = outer - depth;
   const top = inner * Math.cos(half) - 14;
   const build = (gap: number) => {
@@ -39,24 +40,33 @@ function seating(n: number, w: number): { seats: Seat[]; size: number; height: n
   return { seats, size: lo, height: Math.max(0, ...seats.map((s) => s.y)) + lo + 4 };
 }
 
-export function Auditorium({ titles, theme, low }: { titles: Title[]; theme: Theme; low: number }) {
+export function Auditorium({ titles, theme, low, children }: { titles: Title[]; theme: Theme; low: number; children?: ReactNode }) {
   const [order, setOrder] = useState("best");
   const [picked, setPicked] = useState<string | null>(null);
   const [glass, setGlass] = useState<{ x: number; y: number; lift: number } | null>(null);
   const touch = useRef(false);
-  const [width, setWidth] = useState(0);
+  const [[width, tall], setRoom] = useState([0, 0]);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const last = useRef(new Map<string, Seat>());
 
   useEffect(() => {
-    const ro = new ResizeObserver(([e]) => setWidth(Math.floor(e.contentRect.width)));
+    // The seats take whatever height is left on the first screen, keeping a line for the caption.
+    const measure = () => {
+      if (!box.current) return;
+      const r = box.current.getBoundingClientRect();
+      const w = Math.floor(r.width), h = Math.max(250, Math.floor(document.documentElement.clientHeight - r.top - scrollY - (w < 700 ? 74 : 48)));
+      setRoom((old) => (old[0] === w && old[1] === h ? old : [w, h]));
+    };
+    const ro = new ResizeObserver(measure);
     ro.observe(box.current!);
-    return () => ro.disconnect();
+    addEventListener("resize", measure);
+    document.fonts.ready.then(measure);
+    return () => { ro.disconnect(); removeEventListener("resize", measure); };
   }, []);
 
   const list = useMemo(() => [...titles].sort(ORDERS[order][1]), [titles, order]);
-  const room = useMemo(() => seating(list.length, width || 360), [list, width]);
+  const room = useMemo(() => seating(list.length, width || 360, tall || 300), [list, width, tall]);
   const at = picked ? list.findIndex((t) => t.id === picked) : -1;
   const shown: Title | undefined = list[at];
 
@@ -145,6 +155,7 @@ export function Auditorium({ titles, theme, low }: { titles: Title[]; theme: The
         <label>Front row <select id="seat-order" value={order} onChange={(e) => { setOrder(e.target.value); setPicked(null); }}>
           {Object.entries(ORDERS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
         </select></label>
+        {children}
         <div className="key" aria-label={`Seat colour is ${OWNER}'s rating`}>
           <span>{OWNER}'s rating</span>
           {Array.from({ length: 11 - low }, (_, i) => low + i).map((r) => <i key={r} style={{ background: colour(r) }}><span>{r}</span></i>)}

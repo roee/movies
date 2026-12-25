@@ -138,19 +138,17 @@ export function App() {
 
   return (
     <>
-      <header className="band">
+      <header className="band opening">
         <div className="top">
           <h1>{OWNER} has rated {count(site.titles.length)} movies. Every one gets a seat.</h1>
           <Palettes tens={tens} value={palette} set={(id) => { setPalette(id); savePalette(id); }} />
         </div>
         <Marquee site={site} />
-        <h2>The house</h2>
-        <div className="row filters">
+        <Auditorium titles={titles} theme={look} low={low}>
           <label>Genre <select id="genre" value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
           <label>Released <select id="era" value={era} onChange={(e) => setEra(e.target.value)}><option value="">Any time</option>{eras.map((d) => <option key={d} value={d}>{d}s</option>)}</select></label>
           {filtered && <button className="plain" onClick={() => { setGenre(""); setEra(""); }}>Clear filters</button>}
-        </div>
-        <Auditorium titles={titles} theme={look} low={low} />
+        </Auditorium>
         {titles.length > 0 && <dl className="figures">
           {filtered && <div><dt>Movies that match</dt><dd>{count(titles.length)}</dd></div>}
           <div><dt>{OWNER}'s average</dt><dd>{mean(titles.map((t) => t.mine)).toFixed(1)}</dd></div>
