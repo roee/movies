@@ -1,0 +1,21 @@
+Build me my own copy of the movie statistics site at {{REPO}}, using my IMDb ratings.
+
+What I should end up with: a page running on my computer with one cinema seat per title I've rated, my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, and a searchable list.
+
+1. Clone the repo into a new folder and read README.md and AGENTS.md. You need Node 18 or newer.
+
+2. Get my ratings. Ask me to sign in to IMDb myself, then open https://www.imdb.com/list/ratings and choose Actions > Export. When the file is ready at https://www.imdb.com/exports/, I'll download it. Save it as data/ratings.csv. It needs the columns Const, Your Rating and Date Rated. If you can use my browser, open the pages for me, but never ask for my password.
+
+3. Optional: recover original rating dates. IMDb only shows when I last rated a title. If you can read my browser, open my IMDb watch history, sort it by "Date added" with the oldest first, and collect the title ids (tt...) in that order from every page. Save them one per line in data/watch-order.txt. The scripts use the order to estimate when I first rated titles I later changed. If this is awkward, skip it; everything else still works.
+
+4. Run `npm install`, then `npm run credits`, then `npm run data`. The middle one streams about 1.4 GB from IMDb's public datasets and keeps only the rows for my titles, so tell me before you start it.
+
+5. Put my first name in src/config.ts. Leave REPO as it is unless I publish my own copy.
+
+6. Run `npm run dev` and look at the page. Check that the number of titles matches the count on my IMDb ratings page, and tell me about any that are missing.
+
+7. Then ask me whether I also want either of these, and explain what each involves:
+   - A database copy: put my Supabase project ref in .env.local and run `npm run db`. It only touches a schema called "movies".
+   - Putting it online: run `npm run build` and upload the dist folder to a static host such as Cloudflare Pages. My ratings are public once it's online.
+
+Don't commit anything in data/ or public/data/, and don't publish anything without asking me first.

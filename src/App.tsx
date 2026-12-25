@@ -1,0 +1,144 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import prompt from "../PROMPT.md?raw";
+import { Auditorium } from "./Auditorium";
+import { Breakdown, Degrees, Pick, Regulars, Versus } from "./charts";
+import { OWNER, REPO } from "./config";
+import { Site, Title, byMine, count, decade, imdbUrl, loadSite, mean, month } from "./data";
+
+type Column = "title" | "year" | "mine" | "imdb" | "on";
+const COLUMNS: Record<Column, string> = { title: "Title", year: "Year", mine: OWNER, imdb: "IMDb", on: "Rated" };
+
+function Table({ titles, page: size = 15 }: { titles: Title[]; page?: number }) {
+  const [by, setBy] = useState<Column>("mine");
+  const [down, setDown] = useState(true);
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [titles, by, down]);
+  const rows = useMemo(() => {
+    const cmp = (a: Title, b: Title) => (by === "mine" ? -byMine(a, b) : by === "title" || by === "on" ? a[by].localeCompare(b[by]) : (a[by] ?? 0) - (b[by] ?? 0));
+    return [...titles].sort((a, b) => (down ? -cmp(a, b) : cmp(a, b)));
+  }, [titles, by, down]);
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  return (
+    <>
+      <table>
+        <thead><tr>{(Object.keys(COLUMNS) as Column[]).map((c) => (
+          <th key={c} className={c} aria-sort={by === c ? (down ? "descending" : "ascending") : undefined}>
+            <button onClick={() => { setDown(by === c ? !down : c !== "title"); setBy(c); }}>{COLUMNS[c]}{by === c && (down ? " ↓" : " ↑")}</button>
+          </th>))}</tr></thead>
+        <tbody>{rows.slice(page * size, (page + 1) * size).map((t) => (
+          <tr key={t.id}>
+            <td className="title"><a href={imdbUrl(t.id)} target="_blank" rel="noreferrer">{t.title}</a></td>
+            <td>{t.year}</td><td><b>{t.mine}</b></td><td>{t.imdb?.toFixed(1)}</td>
+            <td className="on" title={t.est ? "Estimated: IMDb only shows the latest rating date" : undefined}>{t.est && "~"}{month(t.on)}</td>
+          </tr>))}</tbody>
+      </table>
+      {pages > 1 && <div className="row pager">
+        <button className="solid" disabled={!page} onClick={() => setPage(page - 1)}>Previous</button>
+        <span>Page {page + 1} of {pages}</span>
+        <button className="solid" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Next</button>
+      </div>}
+    </>
+  );
+}
+
+function MakeYours() {
+  const [copied, setCopied] = useState("");
+  const text = prompt.replaceAll("{{REPO}}", REPO).trim();
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setCopied("Copied. Paste it into Claude Code."); }
+    catch { setCopied("Couldn't copy. Select the text and copy it yourself."); }
+  };
+  return (
+    <section className="band yours" id="make-yours">
+      <div>
+        <h2>Make this one for yourself</h2>
+        <p>Paste this prompt into Claude Code. It builds this same site from your own IMDb ratings, on your own computer. You sign in to IMDb yourself, and nothing goes online unless you say so.</p>
+        <div className="row"><button className="solid" onClick={copy}>Copy the prompt</button><a href={REPO}>See the code on GitHub</a></div>
+        <p role="status">{copied}</p>
+      </div>
+      <pre tabIndex={0}>{text}</pre>
+    </section>
+  );
+}
+
+export function App() {
+  const [site, setSite] = useState<Site | null | undefined>();
+  const [kind, setKind] = useState<"all" | "movie" | "tv">("all");
+  const [genre, setGenre] = useState("");
+  const [era, setEra] = useState("");
+  const [find, setFind] = useState("");
+  const [sheet, setSheet] = useState<{ heading: string; titles: Title[] } | null>(null);
+  const [tip, setTip] = useState<{ x: number; y: number; lines: string[] } | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => { document.title = `${OWNER}'s movies`; loadSite().then(setSite); }, []);
+  useEffect(() => { if (sheet) dialog.current?.showModal(); }, [sheet]);
+  useEffect(() => {
+    // One tooltip for every mark that carries data-tip, on hover and on keyboard focus.
+    const show = (e: Event) => {
+      const el = (e.target as Element).closest?.("[data-tip]");
+      if (!el) return setTip(null);
+      const r = el.getBoundingClientRect();
+      const x = e instanceof PointerEvent ? e.clientX : r.left + r.width / 2;
+      setTip({ x: Math.min(innerWidth - 100, Math.max(100, x)), y: r.top, lines: el.getAttribute("data-tip")!.split("\n") });
+    };
+    const hide = () => setTip(null);
+    document.addEventListener("pointermove", show);
+    document.addEventListener("focusin", show);
+    addEventListener("scroll", hide, { passive: true });
+    return () => { document.removeEventListener("pointermove", show); document.removeEventListener("focusin", show); removeEventListener("scroll", hide); };
+  }, []);
+
+  const titles = useMemo(() => (site?.titles ?? []).filter((t) =>
+    (kind === "all" || t.tv === (kind === "tv")) && (!genre || t.genres.includes(genre)) && (!era || decade(t.year) === +era)), [site, kind, genre, era]);
+  const found = useMemo(() => {
+    const q = find.trim().toLowerCase();
+    return q ? titles.filter((t) => t.title.toLowerCase().includes(q)) : titles;
+  }, [titles, find]);
+
+  if (site === undefined) return <p className="band">Loading…</p>;
+  if (site === null) return <><header className="band"><h1>No ratings here yet</h1><p className="lead">This copy of the site has no data. The prompt below fills it with yours.</p></header><MakeYours /></>;
+
+  const genres = [...new Set(site.titles.flatMap((t) => t.genres))].sort();
+  const eras = [...new Set(site.titles.map((t) => decade(t.year)))].sort();
+  const films = titles.filter((t) => !t.tv);
+  const hours = Math.round(films.reduce((s, t) => s + (t.runtime ?? 0), 0) / 60);
+  const props = { site, titles, open: (heading: string, ts: Title[]) => setSheet({ heading, titles: ts }) };
+  const filtered = kind !== "all" || genre || era;
+
+  return (
+    <>
+      <header className="band">
+        <h1>{OWNER} has rated {count(site.titles.length)} movies and shows. Every one gets a seat.</h1>
+        <div className="row filters">
+          <Pick label="Show" value={kind} options={{ all: "Everything", movie: "Movies", tv: "TV" }} set={setKind} />
+          <label>Genre <select id="genre" value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
+          <label>Released <select id="era" value={era} onChange={(e) => setEra(e.target.value)}><option value="">Any time</option>{eras.map((d) => <option key={d} value={d}>{d}s</option>)}</select></label>
+          {filtered && <button className="plain" onClick={() => { setKind("all"); setGenre(""); setEra(""); }}>Clear filters</button>}
+        </div>
+        <Auditorium site={site} titles={titles} />
+        {titles.length > 0 && <dl className="figures">
+          {filtered && <div><dt>Titles that match</dt><dd>{count(titles.length)}</dd></div>}
+          <div><dt>{OWNER}'s average</dt><dd>{mean(titles.map((t) => t.mine)).toFixed(1)}</dd></div>
+          <div><dt>IMDb's average</dt><dd>{mean(titles.filter((t) => t.imdb).map((t) => t.imdb!)).toFixed(1)}</dd></div>
+          <div><dt>Perfect 10s</dt><dd>{count(titles.filter((t) => t.mine === 10).length)}</dd></div>
+          {films.length > 0 && <div><dt>Hours of movies</dt><dd>{count(hours)}</dd></div>}
+        </dl>}
+      </header>
+      {titles.length > 0 && <><Versus {...props} /><Regulars {...props} /><Breakdown {...props} /><Degrees {...props} /></>}
+      <section className="band">
+        <h2>The full list</h2>
+        <div className="row"><label>Find a title <input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} /></label></div>
+        {found.length ? <Table titles={found} /> : <p>Nothing matches.</p>}
+      </section>
+      <MakeYours />
+      <footer className="band">
+        <p>Information courtesy of <a href="https://www.imdb.com">IMDb</a>. Used with permission. This is a personal, non-commercial site and isn't connected to IMDb. Casts list up to ten principal performers per title.</p>
+      </footer>
+      <dialog ref={dialog} onClose={() => setSheet(null)} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
+        {sheet && <div><div className="row spread"><h2>{sheet.heading}</h2><button className="solid" onClick={() => dialog.current?.close()}>Close</button></div><Table titles={sheet.titles} page={12} /></div>}
+      </dialog>
+      {tip && !sheet && <div className="tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true"><b>{tip.lines[0]}</b>{tip.lines.slice(1).map((l) => <span key={l}>{l}</span>)}</div>}
+    </>
+  );
+}

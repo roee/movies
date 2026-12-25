@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+.wrangler
+supabase/.temp
+# Your own ratings and the IMDb rows that go with them stay on your machine.
+data/*
+!data/README.md
+public/data/*
