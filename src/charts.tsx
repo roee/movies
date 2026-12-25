@@ -109,43 +109,49 @@ export function Regulars({ site, titles }: Props) {
 type Cut = "decade" | "genre" | "length" | "rated";
 const LENGTHS = ["Under 80 min", "80 to 99 min", "100 to 119 min", "120 to 149 min", "150 min and up"];
 
-/** A decade needs this many movies before it can be called the strongest. */
+/** A decade needs this many movies before its percentage can be called the strongest. */
 const ENOUGH = 10;
 
-/** How much of each decade was loved: the share of its movies rated 9 or 10. */
+/** How much of each decade was loved: its movies rated 9 or 10, as a number or as a share of all its movies. */
 export function Decades({ titles, open }: Props) {
+  const [by, setBy] = useState<"number" | "share">("number");
   const groups = useMemo(() => [...groupBy(titles, (t) => [decade(t.year)])].sort((a, b) => a[0] - b[0]).map(([d, ts]) => {
     const loved = ts.filter((t) => t.mine >= 9), tens = loved.filter((t) => t.mine === 10).length;
     return { d, ts, loved, tens, share: loved.length / ts.length };
   }), [titles]);
   const overall = titles.filter((t) => t.mine >= 9).length / titles.length;
   if (groups.length < 2 || !overall) return null;
-  const best = groups.filter((g) => g.ts.length >= ENOUGH && g.share > 0).sort((a, b) => b.share - a.share || b.ts.length - a.ts.length)[0];
-  const top = Math.max(...groups.map((g) => g.share));
+  const shares = by === "share";
+  const size = (g: (typeof groups)[number]) => (shares ? g.share : g.loved.length);
+  const thin = (g: (typeof groups)[number]) => shares && g.ts.length < ENOUGH;
+  const best = groups.filter((g) => !thin(g) && size(g) > 0).sort((a, b) => size(b) - size(a) || b.share - a.share)[0];
+  const top = Math.max(...groups.map(size));
   const high = (v: number) => `calc(var(--plot) * ${v / top})`, percent = (v: number) => `${Math.round(100 * v)}%`;
-  const few = groups.some((g) => g.ts.length < ENOUGH);
   return (
     <section className="band">
-      <h2>{best ? `The ${best.d}s are ${OWNER}'s strongest decade` : `${OWNER}'s strongest decades`}</h2>
-      <p className="lead">The share of each decade's movies that {OWNER} rated 9 or 10.{best && ` For the ${best.d}s that's ${best.loved.length} of ${best.ts.length}, against ${percent(overall)} across all decades.`}</p>
-      <div className="era-key"><span><i style={{ background: seat(10) }} /> Rated 10</span><span><i style={{ background: seat(9) }} /> Rated 9</span><span><i className="dash" /> All decades, {percent(overall)}</span></div>
+      <h2>{!best ? `${OWNER}'s strongest decades` : shares ? `The ${best.d}s are ${OWNER}'s strongest decade` : `${OWNER} loves the ${best.d}s most`}</h2>
+      <p className="lead">{shares
+        ? <>The share of each decade's movies that {OWNER} rated 9 or 10.{best && ` For the ${best.d}s that's ${best.loved.length} of ${best.ts.length}, against ${percent(overall)} across all decades.`}</>
+        : <>How many movies from each decade {OWNER} rated 9 or 10.{best && ` The ${best.d}s have ${best.loved.length}, out of ${count(best.ts.length)} watched.`}</>}</p>
+      <div className="row"><Pick label="Show" value={by} options={{ number: "Number of movies", share: "% of the decade" }} set={setBy} /></div>
+      <div className="era-key"><span><i style={{ background: seat(10) }} /> Rated 10</span><span><i style={{ background: seat(9) }} /> Rated 9</span>{shares && <span><i className="dash" /> All decades, {percent(overall)}</span>}</div>
       <div className="eras">
-        <div className="era-line" style={{ "--at": overall / top } as React.CSSProperties} />
+        {shares && <div className="era-line" style={{ "--at": overall / top } as React.CSSProperties} />}
         {groups.map((g) => (
-          <button key={g.d} className={g.ts.length < ENOUGH ? "era faint" : "era"} onClick={() => open(g.loved.length ? `${g.d}s movies rated 9 or 10` : `${g.d}s`, g.loved.length ? g.loved : g.ts)}
+          <button key={g.d} className={thin(g) ? "era faint" : "era"} onClick={() => open(g.loved.length ? `${g.d}s movies rated 9 or 10` : `${g.d}s`, g.loved.length ? g.loved : g.ts)}
             aria-label={`${g.d}s: ${percent(g.share)}, ${g.loved.length} of ${plural(g.ts.length, "movie")}`}
-            data-tip={`${percent(g.share)} rated 9 or 10\n${g.loved.length} of ${plural(g.ts.length, "movie")} from the ${g.d}s\n${plural(g.tens, "perfect 10")}`}>
-            <span className="era-plot"><b>{percent(g.share)}</b>
-              <span className="era-bar" style={{ height: high(g.share) }}>
+            data-tip={`${shares ? percent(g.share) : g.loved.length} rated 9 or 10\n${shares ? g.loved.length : percent(g.share)} of ${plural(g.ts.length, "movie")} from the ${g.d}s\n${plural(g.tens, "perfect 10")}`}>
+            <span className="era-plot"><b>{shares ? percent(g.share) : g.loved.length}</b>
+              <span className="era-bar" style={{ height: high(size(g)) }}>
                 {g.tens > 0 && <i style={{ flexGrow: g.tens, background: seat(10) }} />}
                 {g.loved.length > g.tens && <i style={{ flexGrow: g.loved.length - g.tens, background: seat(9) }} />}
               </span>
             </span>
-            <span className="era-name"><span>{String(g.d).slice(0, 2)}</span>{String(g.d).slice(2)}s</span><small>{g.loved.length} of {g.ts.length}</small>
+            <span className="era-name"><span>{String(g.d).slice(0, 2)}</span>{String(g.d).slice(2)}s</span><small>{shares && g.loved.length} of {g.ts.length}</small>
           </button>
         ))}
       </div>
-      {few && <p className="era-note">Faded decades have fewer than {ENOUGH} movies, too few to judge.</p>}
+      {groups.some(thin) && <p className="era-note">Faded decades have fewer than {ENOUGH} movies, too few to judge.</p>}
     </section>
   );
 }

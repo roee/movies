@@ -103,7 +103,7 @@ input[type="range"] { accent-color: var(--accent); min-height: 44px; }
 .era.faint { opacity: 0.45; }
 .era-plot { display: flex; flex-direction: column; justify-content: flex-end; height: calc(var(--plot) + 34px); }
 .era-plot b { position: relative; z-index: 2; align-self: center; margin-bottom: 4px; padding: 0 5px; border-radius: 5px; background: var(--ground); font-size: 20px; line-height: 26px; }
-.era-bar { flex: none; display: flex; flex-direction: column; gap: 2px; width: min(56px, 78%); margin: 0 auto; border-radius: 4px 4px 0 0; overflow: hidden; }
+.era-bar { flex: none; display: flex; flex-direction: column; gap: 2px; width: min(56px, 78%); margin: 0 auto; border-radius: 4px 4px 0 0; overflow: hidden; transition: height 0.4s; }
 .era-bar i { flex-basis: 0; }
 .era-name, .era small { display: block; height: calc(var(--foot) / 2); line-height: calc(var(--foot) / 2); white-space: nowrap; }
 .era small { color: var(--soft); }
