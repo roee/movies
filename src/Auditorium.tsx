@@ -134,11 +134,11 @@ export function Auditorium({ site, titles }: { site: Site; titles: Title[] }) {
               </p>
             </div>
           </>
-        ) : <p>No titles match these filters.</p>}
+        ) : <p>No movies match these filters.</p>}
       </div>
       <div ref={box} className="seats">
         <canvas ref={canvas} style={{ height: room.height }} tabIndex={0} role="img"
-          aria-label={`${list.length} seats, one per title. Use the arrow keys to move between them; the screen shows the title.`}
+          aria-label={`${list.length} seats, one per movie. Use the arrow keys to move between them; the screen shows the movie.`}
           onPointerMove={point} onPointerDown={point} onKeyDown={keys} />
       </div>
       <div className="row under">

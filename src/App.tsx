@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import prompt from "../PROMPT.md?raw";
 import { Auditorium } from "./Auditorium";
-import { Breakdown, Degrees, Pick, Regulars, Versus } from "./charts";
+import { Breakdown, Degrees, Regulars, Versus } from "./charts";
 import { OWNER, REPO } from "./config";
 import { Site, Title, byMine, count, decade, imdbUrl, loadSite, mean, month } from "./data";
 
@@ -63,7 +63,6 @@ function MakeYours() {
 
 export function App() {
   const [site, setSite] = useState<Site | null | undefined>();
-  const [kind, setKind] = useState<"all" | "movie" | "tv">("all");
   const [genre, setGenre] = useState("");
   const [era, setEra] = useState("");
   const [find, setFind] = useState("");
@@ -90,7 +89,7 @@ export function App() {
   }, []);
 
   const titles = useMemo(() => (site?.titles ?? []).filter((t) =>
-    (kind === "all" || t.tv === (kind === "tv")) && (!genre || t.genres.includes(genre)) && (!era || decade(t.year) === +era)), [site, kind, genre, era]);
+    (!genre || t.genres.includes(genre)) && (!era || decade(t.year) === +era)), [site, genre, era]);
   const found = useMemo(() => {
     const q = find.trim().toLowerCase();
     return q ? titles.filter((t) => t.title.toLowerCase().includes(q)) : titles;
@@ -101,39 +100,37 @@ export function App() {
 
   const genres = [...new Set(site.titles.flatMap((t) => t.genres))].sort();
   const eras = [...new Set(site.titles.map((t) => decade(t.year)))].sort();
-  const films = titles.filter((t) => !t.tv);
-  const hours = Math.round(films.reduce((s, t) => s + (t.runtime ?? 0), 0) / 60);
+  const hours = Math.round(titles.reduce((s, t) => s + (t.runtime ?? 0), 0) / 60);
   const props = { site, titles, open: (heading: string, ts: Title[]) => setSheet({ heading, titles: ts }) };
-  const filtered = kind !== "all" || genre || era;
+  const filtered = genre || era;
 
   return (
     <>
       <header className="band">
-        <h1>{OWNER} has rated {count(site.titles.length)} movies and shows. Every one gets a seat.</h1>
+        <h1>{OWNER} has rated {count(site.titles.length)} movies. Every one gets a seat.</h1>
         <div className="row filters">
-          <Pick label="Show" value={kind} options={{ all: "Everything", movie: "Movies", tv: "TV" }} set={setKind} />
           <label>Genre <select id="genre" value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
           <label>Released <select id="era" value={era} onChange={(e) => setEra(e.target.value)}><option value="">Any time</option>{eras.map((d) => <option key={d} value={d}>{d}s</option>)}</select></label>
-          {filtered && <button className="plain" onClick={() => { setKind("all"); setGenre(""); setEra(""); }}>Clear filters</button>}
+          {filtered && <button className="plain" onClick={() => { setGenre(""); setEra(""); }}>Clear filters</button>}
         </div>
         <Auditorium site={site} titles={titles} />
         {titles.length > 0 && <dl className="figures">
-          {filtered && <div><dt>Titles that match</dt><dd>{count(titles.length)}</dd></div>}
+          {filtered && <div><dt>Movies that match</dt><dd>{count(titles.length)}</dd></div>}
           <div><dt>{OWNER}'s average</dt><dd>{mean(titles.map((t) => t.mine)).toFixed(1)}</dd></div>
           <div><dt>IMDb's average</dt><dd>{mean(titles.filter((t) => t.imdb).map((t) => t.imdb!)).toFixed(1)}</dd></div>
           <div><dt>Perfect 10s</dt><dd>{count(titles.filter((t) => t.mine === 10).length)}</dd></div>
-          {films.length > 0 && <div><dt>Hours of movies</dt><dd>{count(hours)}</dd></div>}
+          <div><dt>Hours watched</dt><dd>{count(hours)}</dd></div>
         </dl>}
       </header>
       {titles.length > 0 && <><Versus {...props} /><Regulars {...props} /><Breakdown {...props} /><Degrees {...props} /></>}
       <section className="band">
         <h2>The full list</h2>
-        <div className="row"><label>Find a title <input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} /></label></div>
+        <div className="row"><label>Find a movie <input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} /></label></div>
         {found.length ? <Table titles={found} /> : <p>Nothing matches.</p>}
       </section>
       <MakeYours />
       <footer className="band">
-        <p>Information courtesy of <a href="https://www.imdb.com">IMDb</a>. Used with permission. This is a personal, non-commercial site and isn't connected to IMDb. Casts list up to ten principal performers per title.</p>
+        <p>Information courtesy of <a href="https://www.imdb.com">IMDb</a>. Used with permission. This is a personal, non-commercial site and isn't connected to IMDb. Casts list up to ten principal performers per movie.</p>
       </footer>
       <dialog ref={dialog} onClose={() => setSheet(null)} onClick={(e) => e.target === dialog.current && dialog.current?.close()}>
         {sheet && <div><div className="row spread"><h2>{sheet.heading}</h2><button className="solid" onClick={() => dialog.current?.close()}>Close</button></div><Table titles={sheet.titles} page={12} /></div>}

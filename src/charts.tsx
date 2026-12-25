@@ -34,7 +34,7 @@ export function Versus({ titles, open }: Props) {
   return (
     <section className="band">
       <h2>{OWNER} against the crowd</h2>
-      <p className="lead">{OWNER} scores {Math.round((100 * higher) / rated.length)}% of these titles higher than IMDb's voters do. Brighter squares hold more titles; click one to see them.</p>
+      <p className="lead">{OWNER} scores {Math.round((100 * higher) / rated.length)}% of these movies higher than IMDb's voters do. Brighter squares hold more movies; click one to see them.</p>
       <div className="split">
         <div>
           <div className="grid" style={{ gridTemplateColumns: `24px repeat(${cols.length}, minmax(0, 1fr))` }}>
@@ -44,7 +44,7 @@ export function Versus({ titles, open }: Props) {
                 const hit = cells.get(`${m}|${b}`);
                 const where = `${OWNER} ${m}, IMDb ${b.toFixed(1)} to ${(b + 0.4).toFixed(1)}`;
                 return hit
-                  ? <button key={`${m}|${b}`} data-tip={`${plural(hit.length, "title")}\n${where}`} aria-label={`${plural(hit.length, "title")}: ${where}`}
+                  ? <button key={`${m}|${b}`} data-tip={`${plural(hit.length, "movie")}\n${where}`} aria-label={`${plural(hit.length, "movie")}: ${where}`}
                       style={{ background: RAMP[Math.max(3, Math.min(10, 3 + Math.round(7 * Math.sqrt(hit.length / most))))] }}
                       onClick={() => open(where, hit)} />
                   : <i key={`${m}|${b}`} />;
@@ -66,12 +66,8 @@ export function Versus({ titles, open }: Props) {
 
 const ROLES: Record<Role, string> = { director: "Directors", actor: "Actors", actress: "Actresses", writer: "Writers", producer: "Producers" };
 
-export function Regulars({ site, titles: all, open }: Props) {
+export function Regulars({ site, titles, open }: Props) {
   const [role, setRole] = useState<Role>("director");
-  // A series lists everyone who ever directed or wrote an episode, so those two rank movies only,
-  // unless the filters leave nothing but TV.
-  const moviesOnly = (role === "director" || role === "writer") && all.some((t) => !t.tv);
-  const titles = useMemo(() => (moviesOnly ? all.filter((t) => !t.tv) : all), [all, moviesOnly]);
   const [by, setBy] = useState<"count" | "score">("count");
   const [least, setLeast] = useState(5);
   const groups = useMemo(() => [...groupBy(titles, (t) => t[role])].map(([p, ts]) => ({ p, ts, avg: mean(ts.map((t) => t.mine)) })), [titles, role]);
@@ -81,11 +77,11 @@ export function Regulars({ site, titles: all, open }: Props) {
   return (
     <section className="band deep">
       <h2>The regulars</h2>
-      <p className="lead">Each mark is one title, coloured by {OWNER}'s rating. Click a name to see them all.{moviesOnly && " Directors and writers are ranked on movies only."}</p>
+      <p className="lead">Each mark is one movie, coloured by {OWNER}'s rating. Click a name to see them all.</p>
       <div className="row">
         <Pick label="Role" value={role} options={ROLES} set={setRole} />
-        <Pick label="Rank by" value={by} options={{ count: "Most titles", score: "Best average" }} set={setBy} />
-        {by === "score" && <label>At least {least} titles <input id="least" type="range" min={2} max={15} value={least} onChange={(e) => setLeast(+e.target.value)} /></label>}
+        <Pick label="Rank by" value={by} options={{ count: "Most movies", score: "Best average" }} set={setBy} />
+        {by === "score" && <label>At least {least} movies <input id="least" type="range" min={2} max={15} value={least} onChange={(e) => setLeast(+e.target.value)} /></label>}
       </div>
       <ol className="people">
         {rows.map(({ p, ts, avg }) => {
@@ -93,7 +89,7 @@ export function Regulars({ site, titles: all, open }: Props) {
           return (
             <li key={p}>
               <button onClick={() => open(`${name}, ${ROLES[role].toLowerCase().replace(/(ss)?(es|s)$/, "$1")}`, ts)}
-                data-tip={`${avg.toFixed(1)} average\n${plural(ts.length, "title")}`}>
+                data-tip={`${avg.toFixed(1)} average\n${plural(ts.length, "movie")}`}>
                 <span className="name">{name}</span>
                 <span className="marks" style={{ width: by === "count" ? `${(100 * ts.length) / max}%` : "100%" }}>
                   {[...ts].sort(byMine).map((t) => <i key={t.id} style={{ background: RAMP[t.mine] }} />)}
@@ -104,7 +100,7 @@ export function Regulars({ site, titles: all, open }: Props) {
           );
         })}
       </ol>
-      {!rows.length && <p>Nobody has that many titles here. Lower the minimum or clear a filter.</p>}
+      {!rows.length && <p>Nobody has that many movies here. Lower the minimum or clear a filter.</p>}
     </section>
   );
 }
@@ -118,7 +114,7 @@ export function Breakdown({ titles, open }: Props) {
     const keys: Record<Cut, (t: Title) => string[]> = {
       decade: (t) => [`${decade(t.year)}s`],
       genre: (t) => t.genres,
-      length: (t) => (t.tv || !t.runtime ? [] : [LENGTHS[[80, 100, 120, 150].filter((m) => t.runtime! >= m).length]]),
+      length: (t) => (!t.runtime ? [] : [LENGTHS[[80, 100, 120, 150].filter((m) => t.runtime! >= m).length]]),
       rated: (t) => [t.on.slice(0, 4)],
     };
     const rows = [...groupBy(titles, keys[cut])].map(([k, ts]) => ({ k, ts, mine: mean(ts.map((t) => t.mine)), imdb: mean(ts.filter((t) => t.imdb).map((t) => t.imdb!)) }));
@@ -136,13 +132,13 @@ export function Breakdown({ titles, open }: Props) {
     <section className="band">
       <h2>What gets watched, and what gets loved</h2>
       <div className="row">
-        <Pick label="Group by" value={cut} options={{ decade: "Release decade", genre: "Genre", length: "Movie length", rated: "Year rated" }} set={setCut} />
+        <Pick label="Group by" value={cut} options={{ decade: "Release decade", genre: "Genre", length: "Length", rated: "Year rated" }} set={setCut} />
       </div>
-      {cut === "rated" && <p className="lead">IMDb only shows when a title was last rated. Where a title was clearly rated before, this uses an estimate of the first date.</p>}
+      {cut === "rated" && <p className="lead">IMDb only shows when a movie was last rated. Where one was clearly rated before, this uses an estimate of the first date.</p>}
       <div className="cut">
-        <div className="line head"><span /><span>Titles</span><span className="legend"><i className="dot" /> {OWNER}'s average <i className="ring" /> IMDb's average</span></div>
+        <div className="line head"><span /><span>Movies</span><span className="legend"><i className="dot" /> {OWNER}'s average <i className="ring" /> IMDb's average</span></div>
         {groups.map((g) => (
-          <button className="line" key={g.k} onClick={() => open(g.k, g.ts)} data-tip={`${g.mine.toFixed(2)} ${OWNER}\n${g.imdb.toFixed(2)} IMDb\n${plural(g.ts.length, "title")}`}>
+          <button className="line" key={g.k} onClick={() => open(g.k, g.ts)} data-tip={`${g.mine.toFixed(2)} ${OWNER}\n${g.imdb.toFixed(2)} IMDb\n${plural(g.ts.length, "movie")}`}>
             <span>{g.k}</span>
             <span className="bar"><i style={{ width: `${(82 * g.ts.length) / most}%` }} /><b>{count(g.ts.length)}</b></span>
             <span className="track">
@@ -187,7 +183,7 @@ export function Degrees({ site, titles }: Props) {
   return (
     <section className="band deep">
       <h2>Six degrees of {OWNER}</h2>
-      <p className="lead">Pick any two actors or directors. This finds the shortest link between them using only titles {OWNER} has rated.</p>
+      <p className="lead">Pick any two actors or directors. This finds the shortest link between them using only movies {OWNER} has rated.</p>
       <div className="row">{field("from", "From", from, setFrom)}{field("to", "To", to, setTo)}<button className="solid" onClick={shuffle}>Surprise me</button></div>
       {chain ? (
         <ol className="chain" aria-live="polite">
@@ -199,7 +195,7 @@ export function Degrees({ site, titles }: Props) {
           ))}
         </ol>
       ) : (
-        <p aria-live="polite">{a === undefined || b === undefined ? "Choose two names from the suggestions." : a === b ? "That's the same person twice." : "No link between them in these titles."}</p>
+        <p aria-live="polite">{a === undefined || b === undefined ? "Choose two names from the suggestions." : a === b ? "That's the same person twice." : "No link between them in these movies."}</p>
       )}
     </section>
   );

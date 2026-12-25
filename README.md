@@ -1,6 +1,6 @@
 # Movies
 
-Interactive statistics from your IMDb ratings: an auditorium with one seat per title, your scores against
+Interactive statistics from the movies you've rated on IMDb: an auditorium with one seat per movie, your scores against
 IMDb's, your most-watched people, breakdowns by decade and genre, and a six-degrees link finder.
 
 ## Make one for yourself
@@ -32,6 +32,10 @@ npm run dev
 | `npm run credits` | `data/ratings.csv`, [IMDb's public datasets](https://developer.imdb.com/non-commercial-datasets/) | `data/titles.json`, `people.json`, `credits.json` |
 | `npm run data` | everything in `data/` | `public/data/site.json`, the one file the site loads |
 | `npm run db` (optional) | everything in `data/` | the `movies` schema of your Supabase project |
+
+**Movies only.** The site shows feature films, TV movies, straight-to-video films and shorts. Series, episodes and TV
+specials are still fetched and stored, but `npm run data` leaves them out. The list is `MOVIES` in
+`scripts/build-site-data.mjs`.
 
 **Rating dates.** IMDb shows only the date you last rated a title. If you add `data/watch-order.txt` (title ids
 from your watch history, sorted by "Date added", oldest first), titles you re-rated are spotted because they sit

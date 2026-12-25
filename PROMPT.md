@@ -1,6 +1,6 @@
 Build me my own copy of the movie statistics site at {{REPO}}, using my IMDb ratings.
 
-What I should end up with: a page running on my computer with one cinema seat per title I've rated, my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, and a searchable list.
+What I should end up with: a page running on my computer with one cinema seat per movie I've rated, my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, and a searchable list.
 
 1. Clone the repo into a new folder and read README.md and AGENTS.md. You need Node 18 or newer.
 
@@ -12,7 +12,7 @@ What I should end up with: a page running on my computer with one cinema seat pe
 
 5. Put my first name in src/config.ts. Leave REPO as it is unless I publish my own copy.
 
-6. Run `npm run dev` and look at the page. Check that the number of titles matches the count on my IMDb ratings page, and tell me about any that are missing.
+6. Run `npm run dev` and look at the page. The page covers movies only. `npm run data` prints how many movies it kept and how many TV titles it left out; check that together they match the count on my IMDb ratings page, and tell me about any that are missing.
 
 7. Then ask me whether I also want either of these, and explain what each involves:
    - A database copy: put my Supabase project ref in .env.local and run `npm run db`. It only touches a schema called "movies".
