@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import prompt from "../PROMPT.md?raw";
 import { Auditorium } from "./Auditorium";
-import { Breakdown, Degrees, Regulars, Versus } from "./charts";
+import { Breakdown, Decades, Degrees, Regulars, Versus } from "./charts";
 import { OWNER, REPO } from "./config";
 import { Wall } from "./images";
 import { Marquee } from "./Marquee";
@@ -159,7 +159,7 @@ export function App() {
           <div><dt>Hours watched</dt><dd>{count(hours)}</dd></div>
         </dl>}
       </header>
-      {titles.length > 0 && <><Versus {...props} /><Regulars {...props} /><Breakdown {...props} /><Degrees {...props} /></>}
+      {titles.length > 0 && <><Versus {...props} /><Regulars {...props} /><Decades {...props} /><Breakdown {...props} /><Degrees {...props} /></>}
       <section className="band">
         <h2>The full list</h2>
         <div className="row"><label>Find a movie <input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} /></label></div>
