@@ -101,6 +101,7 @@ export function Regulars({ site, titles }: Props) {
           );
         })}
       </ol>
+      {rows.length > 0 && <p><a href={`#/top/${role}${by === "score" ? "/loved" : ""}`}>See all {ROLES[role].toLowerCase()}</a></p>}
       {!rows.length && <p>Nobody has that many movies here. Lower the minimum or clear a filter.</p>}
     </section>
   );

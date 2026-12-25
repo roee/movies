@@ -56,7 +56,8 @@ The pictures are saved copies in `public/data/img/`, so visitors get them from y
 `public/_headers` tells browsers to keep them for 30 days; Cloudflare Pages and Netlify read that file, and other hosts need
 the same rule in their own settings.
 
-**Pages.** Addresses after `#/` open a movie, person, pair, year or ranked list. The ten facts on the rotating card are in `src/facts.ts`.
+**Pages.** Addresses after `#/` open a movie, person, pair, year, ranked list of movies, or full ranking
+(`#/top/director`, with `/loved` to rank by average; see `src/boards.ts`). The ten facts on the rotating card are in `src/facts.ts`.
 
 **Rating dates.** IMDb shows only the date you last rated a title. If you add `data/watch-order.txt` (title ids
 from your watch history, sorted by "Date added", oldest first), titles you re-rated are spotted because they sit

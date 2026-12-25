@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { BOARDS, standings } from "./boards";
 import { OWNER } from "./config";
 import { LISTS } from "./facts";
 import { Face, Faces, Poster, Wall, imageUrl } from "./images";
@@ -95,6 +96,33 @@ function Listing({ title, lead, titles }: { title: string; lead: string; titles:
   return <header className="band"><h1>{title}</h1><p className="lead">{lead}</p><Wall titles={titles} versus /></header>;
 }
 
+/** A whole ranking: how many movies, the average, and the three best of each. */
+function Ranking({ site, id, loved }: { site: Site; id: string; loved: boolean }) {
+  const { title, one, lead, least } = BOARDS[id];
+  const rows = useMemo(() => standings(site, id, loved ? "score" : "count"), [site, id, loved]);
+  const [shown, setShown] = useState(50);
+  return (
+    <header className="band">
+      <h1>{title}</h1>
+      <p className="lead">{loved ? `Ranked by ${OWNER}'s average, for every ${one} with at least ${least} movies.` : lead}</p>
+      <Pick label="Rank by" value={loved ? "loved" : "watched"} options={{ watched: "Most watched", loved: "Best average" }} set={(v) => location.replace(`#/top/${id}${v === "loved" ? "/loved" : ""}`)} />
+      {rows.length > 0 ? <table className="ranking">
+        <thead><tr><th scope="col"><span className="hidden">Place</span></th><th scope="col">{one[0].toUpperCase() + one.slice(1)}</th><th scope="col" className="num">Movies</th><th scope="col" className="num">Average</th><th scope="col">Top 3</th></tr></thead>
+        <tbody>{rows.slice(0, shown).map((r, i) => (
+          <tr key={r.to}>
+            <td className="nth">{i + 1}</td>
+            <th scope="row"><a href={r.to}>{r.people.length > 0 && <span className="runner-faces">{r.people.map((p) => <Face key={p} site={site} p={p} />)}</span>}<span>{r.name}</span></a></th>
+            <td className="num" data-unit={r.ts.length === 1 ? " movie" : " movies"}>{r.ts.length}</td>
+            <td className="num">{r.avg.toFixed(1)}</td>
+            <td><span className="best">{[...r.ts].sort(byMine).slice(0, 3).map((t) => <a key={t.id} href={`#/film/${t.id}`} data-tip={`${t.title}\n${t.year}, ${OWNER} says ${t.mine}`} aria-label={`${t.title}, rated ${t.mine}`}><Poster t={t} /></a>)}</span></td>
+          </tr>
+        ))}</tbody>
+      </table> : <p>Nobody has that many movies yet.</p>}
+      {rows.length > shown && <button className="solid" onClick={() => setShown(shown + 100)}>Show more of {rows.length.toLocaleString("en-US")}</button>}
+    </header>
+  );
+}
+
 /** Everything behind a #/ address. Unknown addresses get a way home. */
 export function Page({ site, route: [kind, id, other] }: { site: Site; route: string[] }) {
   const find = (nm: string) => site.people.findIndex((p) => p[0] === nm);
@@ -108,6 +136,7 @@ export function Page({ site, route: [kind, id, other] }: { site: Site; route: st
       {film ? <Film key={id} site={site} t={film} />
         : kind === "person" && p >= 0 ? <Person key={id} site={site} p={p} />
         : p >= 0 && q >= 0 ? <Duo site={site} a={p} b={q} />
+        : kind === "top" && Object.hasOwn(BOARDS, id) ? <Ranking key={`${id}/${other}`} site={site} id={id} loved={other === "loved"} />
         : list ? <Listing key={id} title={list.title} lead={list.lead} titles={list.pick(site.titles)} />
         : year.length ? <Listing key={id} title={`The movies of ${id}`} lead={`${plural(year.length, "movie")}. ${OWNER}'s average is ${average(year)}; IMDb's is ${crowd(year)}.`} titles={year} />
         : <header className="band"><h1>Nothing at this address</h1></header>}

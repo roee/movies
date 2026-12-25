@@ -207,6 +207,21 @@ button.line:hover { background: var(--line); }
 .lead-in .figures { margin: 14px 0 18px; }
 .credit { display: block; margin-top: 6px; }
 
+/* Rankings */
+.ranking { width: 100%; margin: 24px 0; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ranking :is(td, th) { padding: 10px 14px 10px 0; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.ranking thead th { color: var(--soft); font-weight: 500; }
+.ranking .num { width: 96px; text-align: right; padding-right: clamp(14px, 4vw, 48px); }
+.ranking td.num { font-size: 26px; font-weight: 700; }
+.ranking .nth { width: 48px; color: var(--soft); }
+.ranking tbody th a { display: flex; align-items: center; gap: 16px; min-height: 68px; font-size: 19px; font-weight: 600; line-height: 1.25; text-decoration: none; }
+.ranking tbody th a:hover { text-decoration: underline; }
+.ranking .runner-faces { flex: none; }
+.best { display: flex; gap: 8px; }
+.best .poster { width: 58px; border-radius: 4px; }
+.best .poster.blank { font-size: 11px; padding: 3px; }
+.ranking .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
 /* Tables */
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-bottom: 20px; }
 th { text-align: left; border-bottom: 2px solid var(--line); }
@@ -233,6 +248,23 @@ footer.band { color: var(--soft); padding-block: 32px; font-size: 15px; }
   .ranked .shot, .ranked .shot.of2 { width: 220px; }
 }
 @media (max-width: 760px) {
+  .ranking thead { display: none; }
+  .ranking tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ranking tr > * { padding: 0; border: 0; }
+  .ranking :is(td, th) { padding: 0; border: 0; }
+  .ranking tbody th { grid-column: 2; }
+  .ranking tbody th a { gap: 10px; min-height: 48px; font-size: 16px; }
+  .ranking .runner-faces .face { width: 44px; }
+  .ranking .nth { grid-row: 1 / 3; width: auto; }
+  .ranking td.num { grid-row: 2; width: auto; padding: 0; text-align: left; font-size: 15px; font-weight: 500; }
+  .ranking td.num:nth-child(3) { grid-column: 2; }
+  .ranking td.num:nth-child(3)::after { content: attr(data-unit); }
+  .ranking td.num:nth-child(4) { grid-column: 2; padding-left: 92px; }
+  .ranking td.num:nth-child(4)::after { content: " average"; }
+  .ranking td:last-child { grid-column: 3; grid-row: 1 / 3; }
+  .best { gap: 4px; }
+  .best .poster { width: 40px; }
+  .best .poster.blank { font-size: 0; }
   .eras { --plot: 190px; --foot: 36px; }
   .era-plot b { font-size: 12px; padding: 0; }
   .era-name { font-size: 12px; }

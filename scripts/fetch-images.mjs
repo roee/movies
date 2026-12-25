@@ -96,9 +96,10 @@ async function posters() {
 
 async function people() {
   const index = has("photos.json") ? JSON.parse(read("photos.json")) : {};
+  // Everyone with two or more movies, and the directors and cast of anything rated 9 or 10.
   const seen = new Map();
-  for (const t of site.titles) for (const p of new Set([...t.director, ...t.writer, ...t.producer, ...t.actor, ...t.actress])) seen.set(p, (seen.get(p) ?? 0) + (t.mine === 10 && !t.writer.includes(p) ? 3 : 1));
-  const found = await wikidata([...seen].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).map(([p]) => site.people[p][0]).filter(missing(index)));
+  for (const t of site.titles) for (const p of new Set([...t.director, ...t.writer, ...t.producer, ...t.actor, ...t.actress])) seen.set(p, (seen.get(p) ?? 0) + (t.mine >= 9 && (t.director.includes(p) || t.actor.includes(p) || t.actress.includes(p)) ? 2 : 1));
+  const found = await wikidata([...seen].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([p]) => site.people[p][0]).filter(missing(index)));
   const byFile = new Map();
   for (const [id, f] of found) if (f.photo) byFile.set(`File:${f.photo}`, [...(byFile.get(`File:${f.photo}`) ?? []), id]);
   const jobs = [];

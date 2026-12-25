@@ -1,6 +1,6 @@
 Build me my own copy of the movie statistics site at {{REPO}}, using my IMDb ratings.
 
-What I should end up with: a site running on my computer that opens with a card that rotates through ten facts about my taste with the runners-up (a random top movie, my most-watched director, my boldest disagreement with IMDb and so on), each opening its own page; one cinema seat per movie I've rated, with a magnifying glass that shows the posters; a page for every movie and person; my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, my strongest decade by how many of its movies I rated 9 or 10 (switchable to %), a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, a searchable list, and a picker that re-colours the whole page after any movie I rated 10.
+What I should end up with: a site running on my computer that opens with a card that rotates through ten facts about my taste with the runners-up (a random top movie, my most-watched director, my boldest disagreement with IMDb and so on), each opening its own page, including full rankings of directors, actors, actresses, director-and-performer pairs and years with movie counts, averages and the top 3 of each; one cinema seat per movie I've rated, with a magnifying glass that shows the posters; a page for every movie and person; my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, my strongest decade by how many of its movies I rated 9 or 10 (switchable to %), a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, a searchable list, and a picker that re-colours the whole page after any movie I rated 10.
 
 1. Clone the repo into a new folder and read README.md and AGENTS.md. You need Node 18 or newer.
 
@@ -10,7 +10,7 @@ What I should end up with: a site running on my computer that opens with a card 
 
 4. Run `npm install`, then `npm run credits`, then `npm run data`. The middle one streams about 1.4 GB from IMDb's public datasets and keeps only the rows for my titles, so tell me before you start it.
 
-   Then run `npm run images` in the background, and `npm run data` once more when it finishes. It finds posters on Wikipedia and portraits on Wikimedia Commons, with no account needed. It goes slowly on purpose, because Wikimedia blocks clients that rush: allow about an hour per 2,000 movies, don't speed it up or run two at once, and if it stops, run it again and it carries on. Some pictures won't exist; the site shows a coloured card or initials instead.
+   Then run `npm run images` in the background, and `npm run data` once more when it finishes. It finds posters on Wikipedia and portraits on Wikimedia Commons, with no account needed. It goes slowly on purpose, because Wikimedia blocks clients that rush: allow one to two hours per 2,000 movies, don't speed it up or run two at once, and if it stops, run it again and it carries on. Some pictures won't exist; the site shows a coloured card or initials instead.
 
 5. Put my first name in src/config.ts. Leave REPO as it is unless I publish my own copy.
 
