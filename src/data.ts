@@ -1,9 +1,10 @@
 export type Role = "director" | "writer" | "producer" | "actor" | "actress";
 export type Title = {
   id: string; title: string; year: number; runtime: number | null; genres: string[];
-  imdb: number | null; votes: number | null; mine: number; on: string; est?: boolean;
+  imdb: number | null; votes: number | null; mine: number; on: string; est?: boolean; poster?: string;
 } & Record<Role, number[]>;
-export type Person = [id: string, name: string];
+export type Photo = { file: string; by: string; licence: string; source: string };
+export type Person = [id: string, name: string, photo?: Photo];
 export type Site = { people: Person[]; titles: Title[] };
 
 /** null when there is no data yet, as in a fresh clone. */

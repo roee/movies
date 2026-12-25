@@ -1,6 +1,6 @@
 Build me my own copy of the movie statistics site at {{REPO}}, using my IMDb ratings.
 
-What I should end up with: a page running on my computer with one cinema seat per movie I've rated, my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, a searchable list, and a picker that re-colours the whole page after any movie I rated 10.
+What I should end up with: a site running on my computer that opens with a gallery of ten facts about my taste (a random top movie, my most-watched director, my boldest disagreement with IMDb and so on), each opening its own page; one cinema seat per movie I've rated, with a magnifying glass that shows the posters; a page for every movie and person; my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, a searchable list, and a picker that re-colours the whole page after any movie I rated 10.
 
 1. Clone the repo into a new folder and read README.md and AGENTS.md. You need Node 18 or newer.
 
@@ -10,6 +10,8 @@ What I should end up with: a page running on my computer with one cinema seat pe
 
 4. Run `npm install`, then `npm run credits`, then `npm run data`. The middle one streams about 1.4 GB from IMDb's public datasets and keeps only the rows for my titles, so tell me before you start it.
 
+   Then run `npm run images` in the background, and `npm run data` once more when it finishes. It finds posters on Wikipedia and portraits on Wikimedia Commons, with no account needed. It goes slowly on purpose, because Wikimedia blocks clients that rush: allow about an hour per 2,000 movies, don't speed it up or run two at once, and if it stops, run it again and it carries on. Some pictures won't exist; the site shows a coloured card or initials instead.
+
 5. Put my first name in src/config.ts. Leave REPO as it is unless I publish my own copy.
 
 6. Give my 10s their colours. For each movie I rated 10 that isn't in src/palettes.json yet, pick a palette by hand from how the film actually looks: background, second background, seat colour and accent, plus a short note saying what they refer to. Match the existing entries and keep the ones already there. Run `npm run palettes` and fix anything it says is hard to read. If I have more than about 60, ask me which ones to do. The page opens in a western palette; ask me if I'd like a different default (DEFAULT_PALETTE in src/theme.ts).
@@ -18,6 +20,6 @@ What I should end up with: a page running on my computer with one cinema seat pe
 
 8. Then ask me whether I also want either of these, and explain what each involves:
    - A database copy: put my Supabase project ref in .env.local and run `npm run db`. It only touches a schema called "movies".
-   - Putting it online: run `npm run build` and upload the dist folder to a static host such as Cloudflare Pages. My ratings are public once it's online.
+   - Putting it online: run `npm run build` and upload the dist folder to a static host such as Cloudflare Pages. My ratings are public once it's online, and so are the posters. Tell me that most posters are copyrighted, so I can decide whether to include them (deleting data/posters.json and running `npm run data` leaves them out).
 
 Don't commit anything in data/ or public/data/, and don't publish anything without asking me first.

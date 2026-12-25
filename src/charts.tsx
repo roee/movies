@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { OWNER } from "./config";
+import { Face, Poster } from "./images";
 import { Role, Site, Title, byMine, chainTo, count, decade, groupBy, mean, plural, reach, seat } from "./data";
 
 export type Open = (heading: string, titles: Title[]) => void;
@@ -28,7 +29,7 @@ export function Versus({ titles, open, low }: Props) {
   const gap = (t: Title) => t.mine - t.imdb!;
   const sorted = [...rated].sort((a, b) => gap(b) - gap(a) || (b.votes ?? 0) - (a.votes ?? 0));
   const higher = rated.filter((t) => gap(t) > 0).length;
-  const Row = ({ t }: { t: Title }) => <li><span>{t.title} <small>{t.year}</small></span><b>{t.mine}</b><span>{t.imdb!.toFixed(1)}</span></li>;
+  const Row = ({ t }: { t: Title }) => <li><a href={`#/film/${t.id}`}><Poster t={t} /><span>{t.title} <small>{t.year}</small></span></a><b>{t.mine}</b><span>{t.imdb!.toFixed(1)}</span></li>;
 
   if (!rated.length) return null;
   return (
@@ -66,7 +67,7 @@ export function Versus({ titles, open, low }: Props) {
 
 const ROLES: Record<Role, string> = { director: "Directors", actor: "Actors", actress: "Actresses", writer: "Writers", producer: "Producers" };
 
-export function Regulars({ site, titles, open }: Props) {
+export function Regulars({ site, titles }: Props) {
   const [role, setRole] = useState<Role>("director");
   const [by, setBy] = useState<"count" | "score">("count");
   const [least, setLeast] = useState(5);
@@ -77,7 +78,7 @@ export function Regulars({ site, titles, open }: Props) {
   return (
     <section className="band deep">
       <h2>The regulars</h2>
-      <p className="lead">Each mark is one movie, coloured by {OWNER}'s rating. Click a name to see them all.</p>
+      <p className="lead">Each mark is one movie, coloured by {OWNER}'s rating. Click a name for their page.</p>
       <div className="row">
         <Pick label="Role" value={role} options={ROLES} set={setRole} />
         <Pick label="Rank by" value={by} options={{ count: "Most movies", score: "Best average" }} set={setBy} />
@@ -88,14 +89,14 @@ export function Regulars({ site, titles, open }: Props) {
           const name = site.people[p][1];
           return (
             <li key={p}>
-              <button onClick={() => open(`${name}, ${ROLES[role].toLowerCase().replace(/(ss)?(es|s)$/, "$1")}`, ts)}
-                data-tip={`${avg.toFixed(1)} average\n${plural(ts.length, "movie")}`}>
+              <a href={`#/person/${site.people[p][0]}`} data-tip={`${avg.toFixed(1)} average\n${plural(ts.length, "movie")}`}>
+                <Face site={site} p={p} />
                 <span className="name">{name}</span>
                 <span className="marks" style={{ width: by === "count" ? `${(100 * ts.length) / max}%` : "100%" }}>
                   {[...ts].sort(byMine).map((t) => <i key={t.id} style={{ background: seat(t.mine) }} />)}
                 </span>
                 <b>{by === "count" ? ts.length : avg.toFixed(1)}</b>
-              </button>
+              </a>
             </li>
           );
         })}
@@ -189,8 +190,8 @@ export function Degrees({ site, titles }: Props) {
         <ol className="chain" aria-live="polite">
           {chain.map((c) => (
             <li key={c.person}>
-              {c.via !== undefined && <span className="film" style={{ background: seat(titles[c.via].mine), color: `var(--t${titles[c.via].mine})` }}>{titles[c.via].title} <small>{titles[c.via].year}</small></span>}
-              <strong>{site.people[c.person][1]}</strong>
+              {c.via !== undefined && <a className="film" href={`#/film/${titles[c.via].id}`}><Poster t={titles[c.via]} /><small>{titles[c.via].title}</small></a>}
+              <a className="who" href={`#/person/${site.people[c.person][0]}`}><Face site={site} p={c.person} /><b>{site.people[c.person][1]}</b></a>
             </li>
           ))}
         </ol>

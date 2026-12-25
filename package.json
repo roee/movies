@@ -6,6 +6,7 @@
   "engines": { "node": ">=18" },
   "scripts": {
     "credits": "node --max-old-space-size=6000 scripts/fetch-credits.mjs",
+    "images": "node scripts/fetch-images.mjs",
     "data": "node scripts/build-site-data.mjs",
     "db": "node scripts/load-supabase.mjs",
     "dev": "vite",

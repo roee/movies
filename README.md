@@ -1,7 +1,7 @@
 # Movies
 
-Interactive statistics from the movies you've rated on IMDb: an auditorium with one seat per movie, your scores against
-IMDb's, your most-watched people, breakdowns by decade and genre, and a six-degrees link finder.
+Interactive statistics from the movies you've rated on IMDb: a gallery of ten facts about your taste, an auditorium with
+one seat per movie and a magnifying glass that shows the posters, a page for every movie and person, your scores against IMDb's, your most-watched people, breakdowns by decade and genre, and a six-degrees link finder.
 
 ## Make one for yourself
 
@@ -18,12 +18,17 @@ To do it by hand:
 npm install
 npm run credits
 npm run data
+npm run images
+npm run data
 npm run dev
 ```
 
 3. Change the name in `src/config.ts`, and add palettes for your own 10s to `src/palettes.json`.
 
-`npm run credits` streams about 1.4 GB and keeps only your titles. Run it again when you add ratings.
+`npm run credits` streams about 1.4 GB and keeps only your titles. Run it again when you add ratings. `npm run images`
+is optional and slow on purpose: Wikimedia allows 10 lookups a minute, or 200 if you set `IMAGES_CONTACT` to a web page
+or email where they can reach you. It needs `npm run data` to have run once before it,
+and once after it.
 
 ## How it works
 
@@ -31,6 +36,7 @@ npm run dev
 | --- | --- | --- |
 | `npm run credits` | `data/ratings.csv`, [IMDb's public datasets](https://developer.imdb.com/non-commercial-datasets/) | `data/titles.json`, `people.json`, `credits.json` |
 | `npm run data` | everything in `data/` | `public/data/site.json`, the one file the site loads |
+| `npm run images` (optional) | `public/data/site.json`, Wikidata, Wikipedia, Wikimedia Commons | `public/data/img/`, `data/posters.json`, `data/photos.json` |
 | `npm run db` (optional) | everything in `data/` | the `movies` schema of your Supabase project |
 
 **Movies only.** The site shows feature films, TV movies, straight-to-video films and shorts. Series, episodes and TV
@@ -40,6 +46,13 @@ specials are still fetched and stored, but `npm run data` leaves them out. The l
 **Colours.** The page opens in a western palette, and a picker re-colours it after any movie you rated 10 that has an
 entry in `src/palettes.json`: four hand-picked colours and a note. `src/theme.ts` works out every other colour from
 those four, and `npm run palettes` (also part of the build) fails if text or seat ratings would be hard to read.
+
+**Pictures.** Movies and people are matched by IMDb id through Wikidata. Portraits come from Wikimedia Commons under free
+licences, and each person's page credits the photographer. Posters come from Wikipedia, and most are copyrighted images that
+Wikipedia shows under fair use; they aren't in this repo, and whether to publish them on your own site is your call. To leave
+them out, delete `data/posters.json` and run `npm run data`. Anything without a picture gets a coloured card or initials.
+
+**Pages.** Addresses after `#/` open a movie, person, pair, year or ranked list. The ten gallery facts are in `src/facts.ts`.
 
 **Rating dates.** IMDb shows only the date you last rated a title. If you add `data/watch-order.txt` (title ids
 from your watch history, sorted by "Date added", oldest first), titles you re-rated are spotted because they sit

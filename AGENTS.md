@@ -8,9 +8,11 @@
 - No owner-specific values in code: the owner's name and repo address live only in `src/config.ts`.
 - The site is movies only for now. TV ratings stay in `data/` and the database, and are left out in
   `scripts/build-site-data.mjs`; don't add TV to the page unless asked.
+- Pictures are optional everywhere: every poster and portrait needs its fallback. Portraits must keep their credit on the
+  person's page. Keep `scripts/fetch-images.mjs` slow; Wikimedia blocks clients that rush.
 - With no data the site must still load and show the prompt.
 - The database schema is `movies`. The original owner's Supabase project is shared with other apps, so never touch
   another schema, and never run `supabase config push`, `db push` or `db reset` against it.
-- No colour is written into components or CSS. Everything comes from the four colours per movie in `src/palettes.json`
+- No colour is written into components or CSS, apart from black and white over pictures. Everything comes from the four colours per movie in `src/palettes.json`
   through `src/theme.ts`; ratings use `seat(rating)` in every chart. Run `npm run palettes` after any colour change.
 - When the owner rates another movie 10, give it a palette picked from how the film looks.
