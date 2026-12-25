@@ -97,8 +97,9 @@ export function Auditorium({ titles, theme, low }: { titles: Title[]; theme: The
       });
       if (t === 1 && shown && room.seats[at]) {
         const size = Math.max(room.size * 1.5, 14);
-        seat(shown, room.seats[at], size + 4, theme.ground);
-        seat(shown, room.seats[at], size, theme.accent);
+        seat(shown, room.seats[at], size + 8, theme.ground);
+        seat(shown, room.seats[at], size + 4, theme.ink);
+        seat(shown, room.seats[at], size, theme.ramp[shown.mine]);
       }
       last.current = places;
       if (t < 1) frame = requestAnimationFrame(draw);
@@ -115,7 +116,7 @@ export function Auditorium({ titles, theme, low }: { titles: Title[]; theme: The
     touch.current = e.pointerType === "touch";
     if (best < 0) return setGlass(null);
     setPicked(list[best].id);
-    setGlass({ x, y, lift: touch.current ? 150 : 0 });
+    setGlass({ x, y, lift: touch.current ? 125 : 0 });
   };
   const keys = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && shown) location.hash = `#/film/${shown.id}`;

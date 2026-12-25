@@ -24,8 +24,9 @@ for (const [id, p] of Object.entries(PALETTES)) {
     need("text on white", contrast(t.onPaper, t.paper), 7);
     for (let r = min; r <= 10; r++) {
       need(`text on seat ${r}`, contrast(t.onRamp[r], t.ramp[r]), 4);
-      need(`accent against seat ${r}`, apart(t.accent, t.ramp[r]), 0.08);
-      if (r > min) need(`seats ${r - 1} and ${r}`, apart(t.ramp[r], t.ramp[r - 1]), min === 1 ? 0.03 : 0.04);
+      if (r < 10) need(`10s against seat ${r}`, apart(t.accent, t.ramp[r]), 0.1);
+      // 6 and 7 are meant to look alike, and so are 1 to 5. Every other step has to show.
+      if (r > min && [6, 8, 9].includes(r)) need(`seats ${r - 1} and ${r}`, apart(t.ramp[r], t.ramp[r - 1]), r === 6 ? 0.07 : 0.1);
     }
   }
   if (why.length) { bad++; console.log(`${id} ${p[0]}\n  ${[...new Set(why)].join("\n  ")}`); }

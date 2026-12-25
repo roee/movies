@@ -28,7 +28,7 @@ export function Palettes({ tens, value, set }: { tens: string[]; value: string; 
               return (
                 <button key={id} aria-pressed={id === value} onClick={() => choose(id)} style={{ background: `linear-gradient(${t.ground} calc(100% - 48px), ${t.band} 0)`, color: t.ink }}>
                   <b>{title}</b><span>{why}</span>
-                  <span className="seats-mini" aria-hidden="true">{[4, 6, 8, 10].map((r) => <i key={r} style={{ background: t.ramp[r] }} />)}<i style={{ background: t.accent }} /></span>
+                  <span className="seats-mini" aria-hidden="true">{[5, 7, 8, 9, 10].map((r) => <i key={r} style={{ background: t.ramp[r] }} />)}</span>
                 </button>
               );
             })}

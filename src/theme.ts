@@ -27,23 +27,31 @@ export function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** ramp[rating] runs in even steps of lightness from just off the background to the boldest seat, for ratings min to 10. */
+/** How far a rating sits between the background (0) and the boldest seat (1): 1 to 5 huddle, 6 and 7 pair up, 8 and 9 stand apart.
+ * Dark shades are harder to tell apart, so on light palettes everything below 9 stays paler. */
+const step = (r: number, min: number, light: boolean) => {
+  const [eight, seven, six, five] = light ? [0.54, 0.33, 0.28, 0.11] : [0.7, 0.44, 0.38, 0.14];
+  return r >= 9 ? 1 : r === 8 ? eight : r === 7 ? seven : r === 6 ? six : (five * Math.max(0, r - min)) / Math.max(1, 5 - min);
+};
+
+/** ramp[rating] colours the seats, with the accent kept for 10s. heat[0 to 5] is an even scale for counts, not ratings. */
 export function theme([, ground, band, seat, accent]: Palette, min = 1) {
   const light = lab(ground)[0] > lab(seat)[0];
   const end = light ? "#000000" : "#ffffff";
   const ink = mix(seat, end, light ? 0.72 : 0.86);
   const base = light ? Math.min(lab(ground)[0], lab(band)[0]) - 0.07 : Math.max(lab(ground)[0], lab(band)[0]) + 0.06;
   const top = lab(ink), mid = lab(seat), from = lab(band);
-  const ramp = Array.from({ length: 11 }, (_, r) => {
-    const t = Math.min(1, Math.max(0, (r - min) / Math.max(1, 10 - min)));
+  const shade = (t: number) => {
     const L = base + (top[0] - base) * t;
     const upper = (L - mid[0]) / (top[0] - mid[0]);
     const [p, q, k] = upper > 0 ? [mid, top, upper] : [from, mid, (L - from[0]) / (mid[0] - from[0])];
     return hex([L, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k]);
-  });
+  };
+  const ramp = Array.from({ length: 11 }, (_, r) => (r === 10 ? accent : shade(step(r, min, light))));
+  const heat = [0, 0.2, 0.4, 0.6, 0.8, 1].map(shade);
   const on = (bg: string) => { const dark = light ? ink : mix(ground, "#000000", 0.35), pale = light ? "#ffffff" : ink; return contrast(bg, dark) > contrast(bg, pale) ? dark : pale; };
   return {
-    light, ground, band, accent, ink, ramp,
+    light, ground, band, accent, ink, ramp, heat,
     soft: mix(ink, band, 0.2), field: mix(ground, light ? "#ffffff" : "#000000", 0.4), sheet: mix(ground, band, 0.4),
     bar: seat, onAccent: on(accent), onRamp: ramp.map(on),
     paper: "#ffffff", onPaper: light ? ink : mix(ground, "#000000", 0.2),
@@ -55,6 +63,7 @@ export function applyTheme(t: Theme) {
   const root = document.documentElement;
   const vars: Record<string, string> = { ground: t.ground, band: t.band, accent: t.accent, ink: t.ink, soft: t.soft, field: t.field, sheet: t.sheet, bar: t.bar, "on-accent": t.onAccent, paper: t.paper, "on-paper": t.onPaper };
   t.ramp.forEach((c, i) => { vars[`r${i}`] = c; vars[`t${i}`] = t.onRamp[i]; });
+  t.heat.forEach((c, i) => { vars[`h${i}`] = c; });
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(`--${k}`, v);
   root.style.colorScheme = t.light ? "light" : "dark";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t.ground);

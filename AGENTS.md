@@ -14,5 +14,6 @@
 - The database schema is `movies`. The original owner's Supabase project is shared with other apps, so never touch
   another schema, and never run `supabase config push`, `db push` or `db reset` against it.
 - No colour is written into components or CSS, apart from black and white over pictures. Everything comes from the four colours per movie in `src/palettes.json`
-  through `src/theme.ts`; ratings use `seat(rating)` in every chart. Run `npm run palettes` after any colour change.
+  through `src/theme.ts`; ratings use `seat(rating)` in every chart:
+  the accent for 10s, clear steps for 9 and 8, near-twins for 6 and 7, and near-twins for 1 to 5. Counts use `--h0` to `--h5`. Run `npm run palettes` after any colour change.
 - When the owner rates another movie 10, give it a palette picked from how the film looks.

@@ -17,7 +17,7 @@ export function Pick<T extends string>({ label, value, options, set }: { label: 
 }
 
 /** Roee's score against IMDb's, as a grid of counts. */
-export function Versus({ titles, open, low }: Props) {
+export function Versus({ titles, open }: Props) {
   const rated = titles.filter((t) => t.imdb !== null);
   const bin = (t: Title) => Math.floor(t.imdb! * 2) / 2;
   const cells = groupBy(rated, (t) => [`${t.mine}|${bin(t)}`]);
@@ -35,7 +35,7 @@ export function Versus({ titles, open, low }: Props) {
   return (
     <section className="band">
       <h2>{OWNER} against the crowd</h2>
-      <p className="lead">{OWNER} scores {Math.round((100 * higher) / rated.length)}% of these movies higher than IMDb's voters do. Brighter squares hold more movies; click one to see them.</p>
+      <p className="lead">{OWNER} scores {Math.round((100 * higher) / rated.length)}% of these movies higher than IMDb's voters do. Stronger squares hold more movies; click one to see them.</p>
       <div className="split">
         <div>
           <div className="grid" style={{ gridTemplateColumns: `24px repeat(${cols.length}, minmax(0, 1fr))` }}>
@@ -46,7 +46,7 @@ export function Versus({ titles, open, low }: Props) {
                 const where = `${OWNER} ${m}, IMDb ${b.toFixed(1)} to ${(b + 0.4).toFixed(1)}`;
                 return hit
                   ? <button key={`${m}|${b}`} data-tip={`${plural(hit.length, "movie")}\n${where}`} aria-label={`${plural(hit.length, "movie")}: ${where}`}
-                      style={{ background: seat(low + Math.round((10 - low) * Math.sqrt(hit.length / most))) }}
+                      style={{ background: `var(--h${Math.round(5 * Math.sqrt(hit.length / most))})` }}
                       onClick={() => open(where, hit)} />
                   : <i key={`${m}|${b}`} />;
               }),

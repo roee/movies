@@ -52,9 +52,9 @@ input[type="range"] { accent-color: var(--accent); min-height: 44px; }
 .house { position: relative; }
 .seats { position: relative; }
 .now { max-width: none; min-height: 28px; margin: 14px 0 0; text-align: center; font-size: 18px; }
-.lens { position: absolute; z-index: 4; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%; border: 9px solid var(--ink); box-shadow: 0 0 0 3px var(--ground), 0 18px 50px #000a, inset 0 0 40px #0008; box-sizing: content-box; }
+.lens { position: absolute; z-index: 4; transform: translate(-50%, -50%); pointer-events: none; border-radius: 50%; border: 7px solid var(--ink); box-shadow: 0 0 0 3px var(--ground), 0 18px 50px #000a, inset 0 0 40px #0008; box-sizing: content-box; }
 .lens canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
-.lens::before { content: ""; position: absolute; z-index: -1; left: 84%; top: 91%; width: 130px; height: 24px; border-radius: 6px 14px 14px 6px; background: var(--accent); box-shadow: 0 8px 20px #0008; transform: rotate(45deg); transform-origin: 0 50%; }
+.lens::before { content: ""; position: absolute; z-index: -1; left: 84%; top: 91%; width: 96px; height: 19px; border-radius: 5px 11px 11px 5px; background: var(--accent); box-shadow: 0 8px 20px #0008; transform: rotate(45deg); transform-origin: 0 50%; }
 .lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 30% 22%, #ffffff40, transparent 34%); }
 .seats > canvas { display: block; width: 100%; cursor: pointer; touch-action: pan-y; border-radius: 8px; }
 .under { justify-content: space-between; margin-top: 22px; }
@@ -96,7 +96,7 @@ input[type="range"] { accent-color: var(--accent); min-height: 44px; }
 .era-key { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 14px; color: var(--soft); }
 .era-key span { display: flex; align-items: center; gap: 8px; }
 .era-key i { width: 16px; height: 16px; border-radius: 4px; }
-.era-key .dash { width: 24px; height: 0; border-radius: 0; border-top: 2px dashed var(--accent); }
+.era-key .dash { width: 24px; height: 0; border-radius: 0; border-top: 2px dashed var(--soft); }
 .eras { --plot: 260px; --foot: 56px; position: relative; display: flex; gap: clamp(3px, 1vw, 14px); }
 .era { flex: 1; min-width: 0; padding: 0; display: block; text-align: center; border-radius: 8px; font-variant-numeric: tabular-nums; }
 .era:hover, .era:focus-visible { background: var(--line); }
@@ -107,7 +107,7 @@ input[type="range"] { accent-color: var(--accent); min-height: 44px; }
 .era-bar i { flex-basis: 0; }
 .era-name, .era small { display: block; height: calc(var(--foot) / 2); line-height: calc(var(--foot) / 2); white-space: nowrap; }
 .era small { color: var(--soft); }
-.era-line { position: absolute; z-index: 1; inset-inline: 0; bottom: calc(var(--foot) + var(--plot) * var(--at)); border-top: 2px dashed var(--accent); pointer-events: none; }
+.era-line { position: absolute; z-index: 1; inset-inline: 0; bottom: calc(var(--foot) + var(--plot) * var(--at)); border-top: 2px dashed var(--soft); pointer-events: none; }
 .era-note { margin: 14px 0 0; color: var(--soft); }
 
 /* Breakdown */
