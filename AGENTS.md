@@ -11,4 +11,6 @@
 - With no data the site must still load and show the prompt.
 - The database schema is `movies`. The original owner's Supabase project is shared with other apps, so never touch
   another schema, and never run `supabase config push`, `db push` or `db reset` against it.
-- Rating colours come from `RAMP` in `src/data.ts`; every chart uses the same scale.
+- No colour is written into components or CSS. Everything comes from the four colours per movie in `src/palettes.json`
+  through `src/theme.ts`; ratings use `seat(rating)` in every chart. Run `npm run palettes` after any colour change.
+- When the owner rates another movie 10, give it a palette picked from how the film looks.

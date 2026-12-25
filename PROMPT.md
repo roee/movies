@@ -1,6 +1,6 @@
 Build me my own copy of the movie statistics site at {{REPO}}, using my IMDb ratings.
 
-What I should end up with: a page running on my computer with one cinema seat per movie I've rated, my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, and a searchable list.
+What I should end up with: a page running on my computer with one cinema seat per movie I've rated, my scores against IMDb's, my most-watched directors, writers, producers, actors and actresses, a breakdown by decade, genre, length and year rated, a "six degrees" link finder between any two actors, a searchable list, and a picker that re-colours the whole page after any movie I rated 10.
 
 1. Clone the repo into a new folder and read README.md and AGENTS.md. You need Node 18 or newer.
 
@@ -12,9 +12,11 @@ What I should end up with: a page running on my computer with one cinema seat pe
 
 5. Put my first name in src/config.ts. Leave REPO as it is unless I publish my own copy.
 
-6. Run `npm run dev` and look at the page. The page covers movies only. `npm run data` prints how many movies it kept and how many TV titles it left out; check that together they match the count on my IMDb ratings page, and tell me about any that are missing.
+6. Give my 10s their colours. For each movie I rated 10 that isn't in src/palettes.json yet, pick a palette by hand from how the film actually looks: background, second background, seat colour and accent, plus a short note saying what they refer to. Match the existing entries and keep the ones already there. Run `npm run palettes` and fix anything it says is hard to read. If I have more than about 60, ask me which ones to do. The page opens in a western palette; ask me if I'd like a different default (DEFAULT_PALETTE in src/theme.ts).
 
-7. Then ask me whether I also want either of these, and explain what each involves:
+7. Run `npm run dev` and look at the page. The page covers movies only. `npm run data` prints how many movies it kept and how many TV titles it left out; check that together they match the count on my IMDb ratings page, and tell me about any that are missing.
+
+8. Then ask me whether I also want either of these, and explain what each involves:
    - A database copy: put my Supabase project ref in .env.local and run `npm run db`. It only touches a schema called "movies".
    - Putting it online: run `npm run build` and upload the dist folder to a static host such as Cloudflare Pages. My ratings are public once it's online.
 

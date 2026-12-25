@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { OWNER } from "./config";
-import { RAMP, Site, Title, byMine, imdbUrl, month, runtime } from "./data";
+import { Theme } from "./theme";
+import { Site, Title, byMine, imdbUrl, month, runtime, seat as colour } from "./data";
 
 const ORDERS: Record<string, [label: string, sort: (a: Title, b: Title) => number]> = {
   best: ["Highest rated", byMine],
@@ -39,7 +40,7 @@ function seating(n: number, w: number): { seats: Seat[]; size: number; height: n
   return { seats, size: lo, height: Math.max(0, ...seats.map((s) => s.y)) + lo + 4 };
 }
 
-export function Auditorium({ site, titles }: { site: Site; titles: Title[] }) {
+export function Auditorium({ site, titles, theme, low }: { site: Site; titles: Title[]; theme: Theme; low: number }) {
   const [order, setOrder] = useState("best");
   const [picked, setPicked] = useState<string | null>(null);
   const [width, setWidth] = useState(0);
@@ -91,19 +92,19 @@ export function Auditorium({ site, titles }: { site: Site; titles: Title[] }) {
         if (!goal) return;
         const old = from.get(title.id) ?? goal;
         const s = { x: old.x + (goal.x - old.x) * ease, y: old.y + (goal.y - old.y) * ease, a: old.a + (goal.a - old.a) * ease };
-        seat(title, s, Math.max(1.5, room.size - 2), RAMP[title.mine]);
+        seat(title, s, Math.max(1.5, room.size - 2), theme.ramp[title.mine]);
       });
       if (t === 1 && shown && room.seats[at]) {
         const size = Math.max(room.size * 1.5, 14);
-        seat(shown, room.seats[at], size + 4, "#2b0610");
-        seat(shown, room.seats[at], size, "#ffd83d");
+        seat(shown, room.seats[at], size + 4, theme.ground);
+        seat(shown, room.seats[at], size, theme.accent);
       }
       last.current = places;
       if (t < 1) frame = requestAnimationFrame(draw);
     };
     draw(start);
     return () => cancelAnimationFrame(frame);
-  }, [list, room, width, at, shown]);
+  }, [list, room, width, at, shown, theme]);
 
   const point = (e: React.PointerEvent) => {
     const r = canvas.current!.getBoundingClientRect();
@@ -147,7 +148,7 @@ export function Auditorium({ site, titles }: { site: Site; titles: Title[] }) {
         </select></label>
         <div className="key" aria-label={`Seat colour is ${OWNER}'s rating`}>
           <span>{OWNER}'s rating</span>
-          {RAMP.slice(3).map((c, i) => <i key={c} style={{ background: c }}><span>{i + 3}</span></i>)}
+          {Array.from({ length: 11 - low }, (_, i) => low + i).map((r) => <i key={r} style={{ background: colour(r) }}><span>{r}</span></i>)}
         </div>
       </div>
     </div>

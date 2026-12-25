@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import prompt from "../PROMPT.md?raw";
 import { Auditorium } from "./Auditorium";
 import { Breakdown, Degrees, Regulars, Versus } from "./charts";
 import { OWNER, REPO } from "./config";
+import { Palettes } from "./Palettes";
+import { PALETTES, applyTheme, savePalette, savedPalette, theme } from "./theme";
 import { Site, Title, byMine, count, decade, imdbUrl, loadSite, mean, month } from "./data";
 
 type Column = "title" | "year" | "mine" | "imdb" | "on";
@@ -63,6 +65,7 @@ function MakeYours() {
 
 export function App() {
   const [site, setSite] = useState<Site | null | undefined>();
+  const [palette, setPalette] = useState(savedPalette);
   const [genre, setGenre] = useState("");
   const [era, setEra] = useState("");
   const [find, setFind] = useState("");
@@ -88,6 +91,9 @@ export function App() {
     return () => { document.removeEventListener("pointermove", show); document.removeEventListener("focusin", show); removeEventListener("scroll", hide); };
   }, []);
 
+  const low = useMemo(() => Math.min(9, ...(site?.titles ?? []).map((t) => t.mine)), [site]);
+  const look = useMemo(() => theme(PALETTES[palette], low), [palette, low]);
+  useLayoutEffect(() => applyTheme(look), [look]);
   const titles = useMemo(() => (site?.titles ?? []).filter((t) =>
     (!genre || t.genres.includes(genre)) && (!era || decade(t.year) === +era)), [site, genre, era]);
   const found = useMemo(() => {
@@ -99,21 +105,25 @@ export function App() {
   if (site === null) return <><header className="band"><h1>No ratings here yet</h1><p className="lead">This copy of the site has no data. The prompt below fills it with yours.</p></header><MakeYours /></>;
 
   const genres = [...new Set(site.titles.flatMap((t) => t.genres))].sort();
+  const tens = site.titles.filter((t) => t.mine === 10).sort((a, b) => a.year - b.year).map((t) => t.id);
   const eras = [...new Set(site.titles.map((t) => decade(t.year)))].sort();
   const hours = Math.round(titles.reduce((s, t) => s + (t.runtime ?? 0), 0) / 60);
-  const props = { site, titles, open: (heading: string, ts: Title[]) => setSheet({ heading, titles: ts }) };
+  const props = { site, titles, low, open: (heading: string, ts: Title[]) => setSheet({ heading, titles: ts }) };
   const filtered = genre || era;
 
   return (
     <>
       <header className="band">
-        <h1>{OWNER} has rated {count(site.titles.length)} movies. Every one gets a seat.</h1>
+        <div className="top">
+          <h1>{OWNER} has rated {count(site.titles.length)} movies. Every one gets a seat.</h1>
+          <Palettes tens={tens} value={palette} set={(id) => { setPalette(id); savePalette(id); }} />
+        </div>
         <div className="row filters">
           <label>Genre <select id="genre" value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
           <label>Released <select id="era" value={era} onChange={(e) => setEra(e.target.value)}><option value="">Any time</option>{eras.map((d) => <option key={d} value={d}>{d}s</option>)}</select></label>
           {filtered && <button className="plain" onClick={() => { setGenre(""); setEra(""); }}>Clear filters</button>}
         </div>
-        <Auditorium site={site} titles={titles} />
+        <Auditorium site={site} titles={titles} theme={look} low={low} />
         {titles.length > 0 && <dl className="figures">
           {filtered && <div><dt>Movies that match</dt><dd>{count(titles.length)}</dd></div>}
           <div><dt>{OWNER}'s average</dt><dd>{mean(titles.map((t) => t.mine)).toFixed(1)}</dd></div>

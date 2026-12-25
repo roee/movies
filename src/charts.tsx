@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { OWNER } from "./config";
-import { RAMP, Role, Site, Title, byMine, chainTo, count, decade, groupBy, mean, plural, reach } from "./data";
+import { Role, Site, Title, byMine, chainTo, count, decade, groupBy, mean, plural, reach, seat } from "./data";
 
 export type Open = (heading: string, titles: Title[]) => void;
-type Props = { site: Site; titles: Title[]; open: Open };
+type Props = { site: Site; titles: Title[]; open: Open; low: number };
 
 export function Pick<T extends string>({ label, value, options, set }: { label: string; value: T; options: Record<T, string>; set: (v: T) => void }) {
   return (
@@ -16,7 +16,7 @@ export function Pick<T extends string>({ label, value, options, set }: { label: 
 }
 
 /** Roee's score against IMDb's, as a grid of counts. */
-export function Versus({ titles, open }: Props) {
+export function Versus({ titles, open, low }: Props) {
   const rated = titles.filter((t) => t.imdb !== null);
   const bin = (t: Title) => Math.floor(t.imdb! * 2) / 2;
   const cells = groupBy(rated, (t) => [`${t.mine}|${bin(t)}`]);
@@ -45,7 +45,7 @@ export function Versus({ titles, open }: Props) {
                 const where = `${OWNER} ${m}, IMDb ${b.toFixed(1)} to ${(b + 0.4).toFixed(1)}`;
                 return hit
                   ? <button key={`${m}|${b}`} data-tip={`${plural(hit.length, "movie")}\n${where}`} aria-label={`${plural(hit.length, "movie")}: ${where}`}
-                      style={{ background: RAMP[Math.max(3, Math.min(10, 3 + Math.round(7 * Math.sqrt(hit.length / most))))] }}
+                      style={{ background: seat(low + Math.round((10 - low) * Math.sqrt(hit.length / most))) }}
                       onClick={() => open(where, hit)} />
                   : <i key={`${m}|${b}`} />;
               }),
@@ -92,7 +92,7 @@ export function Regulars({ site, titles, open }: Props) {
                 data-tip={`${avg.toFixed(1)} average\n${plural(ts.length, "movie")}`}>
                 <span className="name">{name}</span>
                 <span className="marks" style={{ width: by === "count" ? `${(100 * ts.length) / max}%` : "100%" }}>
-                  {[...ts].sort(byMine).map((t) => <i key={t.id} style={{ background: RAMP[t.mine] }} />)}
+                  {[...ts].sort(byMine).map((t) => <i key={t.id} style={{ background: seat(t.mine) }} />)}
                 </span>
                 <b>{by === "count" ? ts.length : avg.toFixed(1)}</b>
               </button>
@@ -189,7 +189,7 @@ export function Degrees({ site, titles }: Props) {
         <ol className="chain" aria-live="polite">
           {chain.map((c) => (
             <li key={c.person}>
-              {c.via !== undefined && <span className="film" style={{ background: RAMP[titles[c.via].mine] }} data-dark={titles[c.via].mine < 7 || undefined}>{titles[c.via].title} <small>{titles[c.via].year}</small></span>}
+              {c.via !== undefined && <span className="film" style={{ background: seat(titles[c.via].mine), color: `var(--t${titles[c.via].mine})` }}>{titles[c.via].title} <small>{titles[c.via].year}</small></span>}
               <strong>{site.people[c.person][1]}</strong>
             </li>
           ))}

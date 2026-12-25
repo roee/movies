@@ -16,8 +16,8 @@ export async function loadSite(): Promise<Site | null> {
   }
 }
 
-/** Rating colours on the dark red ground: one hue, dim to bright. Index = rating. */
-export const RAMP = ["", "#4f1422", "#5a1828", "#6b1e30", "#82283c", "#9c364b", "#b84c5f", "#d06f7c", "#e399a0", "#f3c8c8", "#ffffff"];
+/** Rating colours come from the current palette: --r1 to --r10 for the fill, --t1 to --t10 for text on it. */
+export const seat = (rating: number) => `var(--r${rating})`;
 
 export const count = (n: number) => n.toLocaleString("en-US");
 export const plural = (n: number, one: string, many = one + "s") => `${count(n)} ${n === 1 ? one : many}`;

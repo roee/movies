@@ -21,7 +21,7 @@ npm run data
 npm run dev
 ```
 
-3. Change the name in `src/config.ts`.
+3. Change the name in `src/config.ts`, and add palettes for your own 10s to `src/palettes.json`.
 
 `npm run credits` streams about 1.4 GB and keeps only your titles. Run it again when you add ratings.
 
@@ -36,6 +36,10 @@ npm run dev
 **Movies only.** The site shows feature films, TV movies, straight-to-video films and shorts. Series, episodes and TV
 specials are still fetched and stored, but `npm run data` leaves them out. The list is `MOVIES` in
 `scripts/build-site-data.mjs`.
+
+**Colours.** The page opens in a western palette, and a picker re-colours it after any movie you rated 10 that has an
+entry in `src/palettes.json`: four hand-picked colours and a note. `src/theme.ts` works out every other colour from
+those four, and `npm run palettes` (also part of the build) fails if text or seat ratings would be hard to read.
 
 **Rating dates.** IMDb shows only the date you last rated a title. If you add `data/watch-order.txt` (title ids
 from your watch history, sorted by "Date added", oldest first), titles you re-rated are spotted because they sit
