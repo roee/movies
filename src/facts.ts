@@ -11,6 +11,9 @@ const few = (ts: Title[]) => [...ts].sort(byMine).slice(0, 5);
 const gap = (t: Title) => t.mine - (t.imdb ?? t.mine);
 const versus = (t: Title) => `${OWNER} says ${t.mine}, IMDb says ${t.imdb?.toFixed(1)}`;
 
+/** How far below IMDb's score, in whole points, a rating must be to count as a snub. */
+const SNUB = 2;
+
 /** Ranked lists that have a page of their own. */
 export const LISTS: Record<string, { title: string; lead: string; pick: (ts: Title[]) => Title[] }> = {
   defended: {
@@ -18,8 +21,8 @@ export const LISTS: Record<string, { title: string; lead: string; pick: (ts: Tit
     pick: (ts) => ts.filter((t) => gap(t) > 0).sort((a, b) => gap(b) - gap(a) || (b.votes ?? 0) - (a.votes ?? 0)).slice(0, 48),
   },
   snubbed: {
-    title: "Everyone loves it. Almost everyone.", lead: `The movies ${OWNER} rates furthest below IMDb's voters, harshest first.`,
-    pick: (ts) => ts.filter((t) => gap(t) < 0).sort((a, b) => gap(a) - gap(b) || (b.votes ?? 0) - (a.votes ?? 0)).slice(0, 48),
+    title: "Everyone loves it. Almost everyone.", lead: `The movies ${OWNER} rates at least ${SNUB} points below IMDb's voters, harshest first.`,
+    pick: (ts) => ts.filter((t) => gap(t) <= -SNUB).sort((a, b) => gap(a) - gap(b) || (b.votes ?? 0) - (a.votes ?? 0)),
   },
   gems: {
     title: "Hidden gems", lead: `Movies ${OWNER} rated 9 or 10 that the fewest people on IMDb have rated.`,
