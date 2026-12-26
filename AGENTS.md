@@ -3,6 +3,8 @@
 - **Keep `PROMPT.md` true.** The site shows it under "Make this one for yourself", and strangers paste it into
   Claude Code. Any change to the features, scripts, commands, input files, settings or hosting must update
   `PROMPT.md` and `README.md` in the same commit. Then check that a fresh clone still works by following it.
+- When the owner asks to update their movies, follow `UPDATE.md`. Every step must keep working on the delta only and be safe
+  to run again after stopping halfway.
 - Never commit anything from `data/` or `public/data/`. This repo is public. IMDb's data may not be republished,
   and people's ratings are theirs.
 - No owner-specific values in code: the owner's name and repo address live only in `src/config.ts`.

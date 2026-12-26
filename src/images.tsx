@@ -1,23 +1,32 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { OWNER } from "./config";
 import { Site, Title, seat } from "./data";
 
 export const imageUrl = (file: string) => `${import.meta.env.BASE_URL}data/img/${file}`;
 
+/** The address of a picture that is tried once more, a moment later, before giving up on it. */
+function usePicture(file?: string) {
+  const [tries, setTries] = useState(0);
+  const again = useRef(0);
+  useEffect(() => () => clearTimeout(again.current), []);
+  const onError = () => { if (tries) setTries(2); else again.current = window.setTimeout(() => setTries(1), 1500); };
+  return { src: file && tries < 2 ? imageUrl(file) + (tries ? "?again" : "") : undefined, onError };
+}
+
 /** A poster, or the title on a seat-coloured card when there is no picture. */
 export function Poster({ t }: { t: Title }) {
-  const [failed, setFailed] = useState(false);
-  return t.poster && !failed
-    ? <img className="poster" src={imageUrl(t.poster)} alt={`Poster for ${t.title}`} loading="lazy" onError={() => setFailed(true)} />
+  const { src, onError } = usePicture(t.poster);
+  return src
+    ? <img className={t.wide ? "poster wide" : "poster"} src={src} alt={`Poster for ${t.title}`} loading="lazy" onError={onError} />
     : <span className="poster blank" style={{ background: seat(t.mine), color: `var(--t${t.mine})` }}>{t.title}</span>;
 }
 
 /** A portrait, or initials when there is no free photo. */
 export function Face({ site, p }: { site: Site; p: number }) {
-  const [failed, setFailed] = useState(false);
   const [, name, photo] = site.people[p];
-  return photo && !failed
-    ? <img className="face" src={imageUrl(photo.file)} alt="" loading="lazy" onError={() => setFailed(true)} />
+  const { src, onError } = usePicture(photo?.file);
+  return src
+    ? <img className="face" src={src} alt="" loading="lazy" onError={onError} />
     : <span className="face blank" aria-hidden="true">{name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}</span>;
 }
 

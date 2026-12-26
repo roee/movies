@@ -21,7 +21,7 @@ create table if not exists movies.titles (
 
 create table if not exists movies.ratings (
   title_id text primary key references movies.titles on delete cascade,
-  rating smallint not null check (rating between 1 and 10),   -- the latest score; IMDb keeps no older ones
+  rating smallint not null check (rating between 1 and 10),   -- the latest score; older ones are in rating_changes
   rated_on date not null,                                     -- the original date, estimated where flagged
   rated_on_estimated boolean not null default false,
   last_rated_on date not null                                 -- the date IMDb shows
@@ -45,8 +45,19 @@ create table if not exists movies.credits (
 );
 create index if not exists credits_person on movies.credits (person_id, role);
 
+-- What a rating was before it changed, noted by `npm run update` from the day it came into use.
+create table if not exists movies.rating_changes (
+  title_id text not null references movies.titles on delete cascade,
+  changed_on date not null,
+  old_rating smallint not null,
+  new_rating smallint not null,
+  old_rated_on date not null,
+  primary key (title_id, changed_on)
+);
+
 -- No policies: browsers never read these tables. The site uses a file built from the same data.
 alter table movies.titles enable row level security;
 alter table movies.ratings enable row level security;
 alter table movies.people enable row level security;
 alter table movies.credits enable row level security;
+alter table movies.rating_changes enable row level security;

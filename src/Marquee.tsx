@@ -37,7 +37,7 @@ export function Marquee({ site }: { site: Site }) {
                 <span className={`shot of${(f.people ?? f.films)!.length}`}>{f.people?.map((p) => <Face key={p} site={site} p={p} />)}{f.films?.map((t) => <Poster key={t.id} t={t} />)}</span>
                 <span className="words">
                   <span>{f.label}</span><b>{f.title}</b><span className="detail">{f.detail}</span>
-                  {f.more && f.more.length > 0 && <span className="extras" aria-hidden="true">{f.more.map((t) => <Poster key={t.id} t={t} />)}</span>}
+                  {f.more?.some((t) => t.poster) && <span className="extras" aria-hidden="true">{f.more.filter((t) => t.poster).map((t) => <Poster key={t.id} t={t} />)}</span>}
                 </span>
               </a>
               {f.runners && f.runners.length > 0 && <ol ref={still} className="runners" start={2}>

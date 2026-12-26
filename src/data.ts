@@ -1,7 +1,7 @@
 export type Role = "director" | "writer" | "producer" | "actor" | "actress";
 export type Title = {
   id: string; title: string; year: number; runtime: number | null; genres: string[];
-  imdb: number | null; votes: number | null; mine: number; on: string; est?: boolean; poster?: string;
+  imdb: number | null; votes: number | null; mine: number; on: string; est?: boolean; poster?: string; wide?: boolean;
 } & Record<Role, number[]>;
 export type Photo = { file: string; by: string; licence: string; source: string };
 export type Person = [id: string, name: string, photo?: Photo];

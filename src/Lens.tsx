@@ -41,7 +41,7 @@ export function Lens({ x, y, lift, size, seats, list, focus, theme }: { x: numbe
         pictures.set(t.id, img);
       }
       if (img?.complete && img.naturalWidth) {
-        const fit = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * fit, ih = img.naturalHeight * fit;
+        const fit = Math[t.wide ? "min" : "max"](w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * fit, ih = img.naturalHeight * fit;
         ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
       } else {
         ctx.fillStyle = theme.onRamp[t.mine]; ctx.font = "600 10px Figtree, sans-serif"; ctx.textAlign = "center";

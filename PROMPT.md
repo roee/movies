@@ -10,7 +10,7 @@ What I should end up with: a site running on my computer that opens on one scree
 
 4. Run `npm install`, then `npm run credits`, then `npm run data`. The middle one streams about 1.4 GB from IMDb's public datasets and keeps only the rows for my titles, so tell me before you start it.
 
-   Then run `npm run images` in the background, and `npm run data` once more when it finishes. It finds posters on Wikipedia and portraits on Wikimedia Commons, with no account needed. It goes slowly on purpose, because Wikimedia blocks clients that rush: allow one to two hours per 2,000 movies, don't speed it up or run two at once, and if it stops, run it again and it carries on. Some pictures won't exist; the site shows a coloured card or initials instead.
+   Then run `npm run images` in the background, and `npm run data` once more when it finishes. It finds posters on Wikipedia and portraits on Wikimedia Commons, with no account needed. It goes slowly on purpose, because Wikimedia blocks clients that rush: allow one to two hours per 2,000 movies, don't speed it up or run two at once, and if it stops, run it again and it carries on. Some pictures won't exist; the site shows a coloured card or initials instead. Then run `npm run check`, which finds missing or damaged pictures and lists the movies without a poster.
 
 5. Put my first name in src/config.ts. Leave REPO as it is unless I publish my own copy.
 
@@ -20,6 +20,8 @@ What I should end up with: a site running on my computer that opens on one scree
 
 8. Then ask me whether I also want either of these, and explain what each involves:
    - A database copy: put my Supabase project ref in .env.local and run `npm run db`. It only touches a schema called "movies".
-   - Putting it online: run `npm run build` and upload the dist folder to a static host such as Cloudflare Pages. dist/_headers makes browsers keep the pictures for 30 days on Cloudflare Pages and Netlify; on another host, set the same rule there. My ratings are public once it's online, and so are the posters. Tell me that most posters are copyrighted, so I can decide whether to include them (deleting data/posters.json and running `npm run data` leaves them out).
+   - Putting it online: for Cloudflare Pages, create a project, set PAGES_PROJECT and SITE_URL in .env.local, and run `npm run deploy`. For any other static host, run `npm run build` and upload the dist folder. dist/_headers makes browsers keep the pictures for 30 days on Cloudflare Pages and Netlify; on another host, set the same rule there. My ratings are public once it's online, and so are the posters. Tell me that most posters are copyrighted, so I can decide whether to include them (deleting data/posters.json and running `npm run data` leaves them out).
+
+9. Tell me how to update it later: I ask you to "update my movies", and you follow UPDATE.md, which handles only what changed since last time.
 
 Don't commit anything in data/ or public/data/, and don't publish anything without asking me first.
