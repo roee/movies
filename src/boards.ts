@@ -1,5 +1,5 @@
 import { OWNER } from "./config";
-import { Role, Site, Title, groupBy, mean } from "./data";
+import { Job, Site, Title, credited, groupBy, mean } from "./data";
 
 /** One row of a ranking: a person, a pair or a year, with every movie that counts towards it. */
 export type Place = { name: string; to: string; people: number[]; ts: Title[]; avg: number };
@@ -11,6 +11,7 @@ export const BOARDS: Record<string, Board> = {
   director: job("Directors", "director", "directed"),
   actor: job("Actors", "actor", "acted in"),
   actress: job("Actresses", "actress", "acted in"),
+  cast: job("Actors and actresses", "actor or actress", "acted in"),
   writer: job("Writers", "writer", "wrote"),
   producer: job("Producers", "producer", "produced"),
   duo: { title: "Double acts", one: "double act", lead: `Every director and performer ${OWNER} has seen work together at least twice.`, least: 3, floor: 2 },
@@ -21,7 +22,7 @@ const place = (name: string, to: string, people: number[], ts: Title[]): Place =
 
 function places({ people, titles }: Site, id: string): Place[] {
   if (id === "year") return [...groupBy(titles, (t) => [t.year])].map(([y, ts]) => place(String(y), `#/year/${y}`, [], ts));
-  if (id !== "duo") return [...groupBy(titles, (t) => t[id as Role])].map(([p, ts]) => place(people[p][1], `#/person/${people[p][0]}`, [p], ts));
+  if (id !== "duo") return [...groupBy(titles, (t) => credited(t, id as Job))].map(([p, ts]) => place(people[p][1], `#/person/${people[p][0]}`, [p], ts));
   const pairs = groupBy(titles, (t) => t.director.flatMap((d) => [...t.actor, ...t.actress].filter((a) => a !== d).map((a) => `${d}/${a}`)));
   return [...pairs].map(([k, ts]) => {
     const pair = k.split("/").map(Number);

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { OWNER } from "./config";
 import { Face, Poster } from "./images";
-import { Role, Site, Title, byMine, chainTo, count, decade, groupBy, mean, plural, reach, seat } from "./data";
+import { Suggest } from "./Menu";
+import { Job, Site, Title, byMine, chainTo, count, credited, decade, groupBy, mean, plural, reach, seat } from "./data";
 
 export type Open = (heading: string, titles: Title[]) => void;
 type Props = { site: Site; titles: Title[]; open: Open; low: number };
@@ -65,13 +66,13 @@ export function Versus({ titles, open }: Props) {
   );
 }
 
-const ROLES: Record<Role, string> = { director: "Directors", actor: "Actors", actress: "Actresses", writer: "Writers", producer: "Producers" };
+const ROLES: Record<Job, string> = { director: "Directors", actor: "Actors", actress: "Actresses", cast: "Actors + Actresses", writer: "Writers", producer: "Producers" };
 
 export function Regulars({ site, titles }: Props) {
-  const [role, setRole] = useState<Role>("director");
+  const [role, setRole] = useState<Job>("director");
   const [by, setBy] = useState<"count" | "score">("count");
   const [least, setLeast] = useState(5);
-  const groups = useMemo(() => [...groupBy(titles, (t) => t[role])].map(([p, ts]) => ({ p, ts, avg: mean(ts.map((t) => t.mine)) })), [titles, role]);
+  const groups = useMemo(() => [...groupBy(titles, (t) => credited(t, role))].map(([p, ts]) => ({ p, ts, avg: mean(ts.map((t) => t.mine)) })), [titles, role]);
   const rows = groups.filter((g) => by === "count" || g.ts.length >= least)
     .sort((a, b) => (by === "count" ? b.ts.length - a.ts.length || b.avg - a.avg : b.avg - a.avg || b.ts.length - a.ts.length)).slice(0, 15);
   const max = by === "count" ? Math.max(1, ...rows.map((r) => r.ts.length)) : 10;
@@ -101,7 +102,7 @@ export function Regulars({ site, titles }: Props) {
           );
         })}
       </ol>
-      {rows.length > 0 && <p><a href={`#/top/${role}${by === "score" ? "/loved" : ""}`}>See all {ROLES[role].toLowerCase()}</a></p>}
+      {rows.length > 0 && <p><a href={`#/top/${role}${by === "score" ? "/loved" : ""}`}>See all {ROLES[role].toLowerCase().replace("+", "and")}</a></p>}
       {!rows.length && <p>Nobody has that many movies here. Lower the minimum or clear a filter.</p>}
     </section>
   );
@@ -203,7 +204,7 @@ export function Breakdown({ titles, open }: Props) {
 }
 
 export function Degrees({ site, titles }: Props) {
-  const { byName, famous, names, start } = useMemo(() => {
+  const { byName, famous, seen, start } = useMemo(() => {
     const seen = groupBy(titles, (t) => [...t.actor, ...t.actress, ...t.director]);
     const ranked = [...seen].sort((a, b) => b[1].length - a[1].length).map(([p]) => p);
     const byName = new Map<string, number>();
@@ -212,7 +213,7 @@ export function Degrees({ site, titles }: Props) {
     // Opens on the most-seen person and the familiar face who is farthest from them.
     const known = new Set(famous), far = famous.length ? [...reach(titles, famous[0]).keys()].filter((p) => known.has(p)).pop() : undefined;
     const start = [famous[0], far].map((p) => (p === undefined ? "" : site.people[p][1]));
-    return { byName, famous, names: ranked.map((p) => site.people[p][1]), start };
+    return { byName, famous, seen, start };
   }, [site, titles]);
   const [from, setFrom] = useState(start[0]);
   const [to, setTo] = useState(start[1]);
@@ -223,17 +224,13 @@ export function Degrees({ site, titles }: Props) {
     const any = () => site.people[famous[Math.floor(Math.random() * famous.length)]][1];
     if (famous.length > 1) { setFrom(any()); setTo(any()); }
   };
-  const field = (id: string, label: string, value: string, set: (v: string) => void) => (
-    <label>{label}
-      <input id={id} list={`${id}-list`} value={value} onChange={(e) => set(e.target.value)} autoComplete="off" />
-      <datalist id={`${id}-list`}>{(value.length > 1 ? names.filter((n) => n.toLowerCase().includes(value.toLowerCase())) : names).slice(0, 12).map((n, i) => <option key={i} value={n} />)}</datalist>
-    </label>
-  );
+  const suggest = (text: string) => [...byName].filter(([k]) => k.includes(text.trim().toLowerCase())).slice(0, 12)
+    .map(([, p]) => ({ value: site.people[p][1], text: site.people[p][1], note: plural(seen.get(p)!.length, "movie"), icon: <Face site={site} p={p} /> }));
   return (
     <section className="band deep">
       <h2>Six degrees of {OWNER}</h2>
       <p className="lead">Pick any two actors or directors. This finds the shortest link between them using only movies {OWNER} has rated.</p>
-      <div className="row">{field("from", "From", from, setFrom)}{field("to", "To", to, setTo)}<button className="solid" onClick={shuffle}>Surprise me</button></div>
+      <div className="row"><Suggest id="from" label="From" value={from} find={suggest} set={setFrom} /><Suggest id="to" label="To" value={to} find={suggest} set={setTo} /><button className="solid" onClick={shuffle}>Surprise me</button></div>
       {chain ? (
         <ol className="chain" aria-live="polite">
           {chain.map((c) => (

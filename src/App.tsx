@@ -3,6 +3,7 @@ import prompt from "../PROMPT.md?raw";
 import { Auditorium } from "./Auditorium";
 import { Breakdown, Decades, Degrees, Regulars, Versus } from "./charts";
 import { OWNER, REPO } from "./config";
+import { Menu } from "./Menu";
 import { Wall } from "./images";
 import { Marquee } from "./Marquee";
 import { Page } from "./pages";
@@ -145,8 +146,8 @@ export function App() {
         </div>
         <Marquee site={site} />
         <Auditorium titles={titles} theme={look} low={low}>
-          <label>Genre <select id="genre" value={genre} onChange={(e) => setGenre(e.target.value)}><option value="">Any</option>{genres.map((g) => <option key={g}>{g}</option>)}</select></label>
-          <label>Released <select id="era" value={era} onChange={(e) => setEra(e.target.value)}><option value="">Any time</option>{eras.map((d) => <option key={d} value={d}>{d}s</option>)}</select></label>
+          <Menu id="genre" label="Genre" value={genre} set={setGenre} options={[{ value: "", text: "Any genre" }, ...genres.map((g) => ({ value: g, text: g, note: count(site.titles.filter((t) => t.genres.includes(g)).length) }))]} />
+          <Menu id="era" label="Released" value={era} set={setEra} options={[{ value: "", text: "Any time" }, ...eras.map((d) => ({ value: String(d), text: `${d}s`, note: count(site.titles.filter((t) => decade(t.year) === d).length) }))]} />
           {filtered && <button className="plain" onClick={() => { setGenre(""); setEra(""); }}>Clear filters</button>}
         </Auditorium>
         {titles.length > 0 && <dl className="figures">
@@ -160,7 +161,7 @@ export function App() {
       {titles.length > 0 && <><Versus {...props} /><Regulars {...props} /><Decades {...props} /><Breakdown {...props} /><Degrees {...props} /></>}
       <section className="band">
         <h2>The full list</h2>
-        <div className="row"><label>Find a movie <input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} /></label></div>
+        <div className="row"><div className="menu suggest"><label htmlFor="find"><small>Find a movie</small></label><input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} /></div></div>
         {found.length ? <Table titles={found} /> : <p>Nothing matches.</p>}
       </section>
       <MakeYours />

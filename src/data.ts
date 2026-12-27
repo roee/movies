@@ -3,6 +3,9 @@ export type Title = {
   id: string; title: string; year: number; runtime: number | null; genres: string[];
   imdb: number | null; votes: number | null; mine: number; on: string; est?: boolean; poster?: string; wide?: boolean;
 } & Record<Role, number[]>;
+/** A role, or everyone on screen. */
+export type Job = Role | "cast";
+export const credited = (t: Title, job: Job) => (job === "cast" ? [...new Set([...t.actor, ...t.actress])] : t[job]);
 export type Photo = { file: string; by: string; licence: string; source: string };
 export type Person = [id: string, name: string, photo?: Photo];
 export type Site = { people: Person[]; titles: Title[] };

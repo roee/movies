@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { OWNER } from "./config";
 import { Lens, Seat } from "./Lens";
+import { Menu } from "./Menu";
 import { Theme } from "./theme";
 import { Title, byMine, seat as colour } from "./data";
 
@@ -152,9 +153,7 @@ export function Auditorium({ titles, theme, low, children }: { titles: Title[]; 
         ? <><a href={`#/film/${shown.id}`}>{shown.title}</a> ({shown.year}). {OWNER} says {shown.mine}, IMDb says {shown.imdb?.toFixed(1) ?? "nothing yet"}.</>
         : list.length ? "Move the magnifying glass over the seats to see what's playing. Click one to open it." : "No movies match these filters."}</p>
       <div className="row under">
-        <label>Front row <select id="seat-order" value={order} onChange={(e) => { setOrder(e.target.value); setPicked(null); }}>
-          {Object.entries(ORDERS).map(([k, [label]]) => <option key={k} value={k}>{label}</option>)}
-        </select></label>
+        <Menu id="seat-order" label="Front row" value={order} set={(v) => { setOrder(v); setPicked(null); }} options={Object.entries(ORDERS).map(([value, [text]]) => ({ value, text }))} />
         {children}
         <div className="key" aria-label={`Seat colour is ${OWNER}'s rating`}>
           <span>{OWNER}'s rating</span>
