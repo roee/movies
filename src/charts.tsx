@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
+import { By, ENDINGS, ORDERS, Place, loves, standings } from "./boards";
 import { OWNER } from "./config";
 import { Face, Poster } from "./images";
 import { Suggest } from "./Menu";
-import { Job, Site, Title, byMine, chainTo, count, credited, decade, groupBy, mean, plural, reach, seat } from "./data";
+import { Job, Site, Title, byMine, chainTo, count, decade, groupBy, mean, plural, reach, seat } from "./data";
 
 export type Open = (heading: string, titles: Title[]) => void;
 type Props = { site: Site; titles: Title[]; open: Open; low: number };
@@ -66,44 +67,61 @@ export function Versus({ titles, open }: Props) {
   );
 }
 
-const ROLES: Record<Job, string> = { director: "Directors", actor: "Actors", actress: "Actresses", cast: "Actors + Actresses", writer: "Writers", producer: "Producers" };
+export const ROLES: Record<Job, string> = { director: "Directors", actor: "Actors", actress: "Actresses", cast: "Actors + Actresses", writer: "Writers", producer: "Producers" };
+
+/** The order buttons, with a minimum number of movies when averages are compared. */
+export function Sorter({ by, set, least, setLeast }: { by: By; set: (by: By) => void; least: number; setLeast: (n: number) => void }) {
+  return (
+    <>
+      <Pick label="Rank by" value={by} options={ORDERS} set={set} />
+      {by === "score" && <label>At least {least} movies <input id="least" type="range" min={2} max={15} value={least} onChange={(e) => setLeast(+e.target.value)} /></label>}
+    </>
+  );
+}
+
+/** Ranked people, pairs or years with one mark per movie. `full` adds the place, the other figures and the top 3. */
+export function Rows({ site, rows, by, full }: { site: Site; rows: Place[]; by: By; full?: boolean }) {
+  const max = Math.max(1, ...rows.map((r) => r.ts.length));
+  return (
+    <ol className={full ? "people full" : "people"}>
+      {rows.map(({ name, to, people, ts, avg }, i) => {
+        const best = [...ts].sort(byMine), nines = loves(ts);
+        const figures = [plural(ts.length, "movie"), `${avg.toFixed(1)} average`, `${nines} rated 9 or 10`];
+        return (
+          <li key={to}>
+            {full && <span className="nth">{i + 1}</span>}
+            <a href={to} data-tip={figures.join("\n")}>
+              {people.length > 0 && <span className="runner-faces">{people.map((p) => <Face key={p} site={site} p={p} />)}</span>}
+              <span className="name">{name}{full && <small>{figures.filter((_, k) => k !== ["count", "score", "loved"].indexOf(by)).join(", ")}</small>}</span>
+              <span className="marks" style={{ width: by === "score" ? "100%" : `${(100 * ts.length) / max}%` }}>
+                {best.map((t) => <i key={t.id} className={by === "loved" && t.mine < 9 ? "dim" : undefined} style={{ background: seat(t.mine) }} />)}
+              </span>
+              <b>{by === "count" ? ts.length : by === "score" ? avg.toFixed(1) : nines}</b>
+            </a>
+            {full && <span className="best">{best.slice(0, 3).map((t) => <a key={t.id} href={`#/film/${t.id}`} data-tip={`${t.title}\n${t.year}, ${OWNER} says ${t.mine}`} aria-label={`${t.title}, rated ${t.mine}`}><Poster t={t} /></a>)}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export function Regulars({ site, titles }: Props) {
   const [role, setRole] = useState<Job>("director");
-  const [by, setBy] = useState<"count" | "score">("count");
+  const [by, setBy] = useState<By>("count");
   const [least, setLeast] = useState(5);
-  const groups = useMemo(() => [...groupBy(titles, (t) => credited(t, role))].map(([p, ts]) => ({ p, ts, avg: mean(ts.map((t) => t.mine)) })), [titles, role]);
-  const rows = groups.filter((g) => by === "count" || g.ts.length >= least)
-    .sort((a, b) => (by === "count" ? b.ts.length - a.ts.length || b.avg - a.avg : b.avg - a.avg || b.ts.length - a.ts.length)).slice(0, 15);
-  const max = by === "count" ? Math.max(1, ...rows.map((r) => r.ts.length)) : 10;
+  const rows = useMemo(() => standings({ ...site, titles }, role, by, least).slice(0, 15), [site, titles, role, by, least]);
   return (
     <section className="band deep">
       <h2>The regulars</h2>
       <p className="lead">Each mark is one movie, coloured by {OWNER}'s rating. Click a name for their page.</p>
       <div className="row">
         <Pick label="Role" value={role} options={ROLES} set={setRole} />
-        <Pick label="Rank by" value={by} options={{ count: "Most movies", score: "Best average" }} set={setBy} />
-        {by === "score" && <label>At least {least} movies <input id="least" type="range" min={2} max={15} value={least} onChange={(e) => setLeast(+e.target.value)} /></label>}
+        <Sorter by={by} set={setBy} least={least} setLeast={setLeast} />
       </div>
-      <ol className="people">
-        {rows.map(({ p, ts, avg }) => {
-          const name = site.people[p][1];
-          return (
-            <li key={p}>
-              <a href={`#/person/${site.people[p][0]}`} data-tip={`${avg.toFixed(1)} average\n${plural(ts.length, "movie")}`}>
-                <Face site={site} p={p} />
-                <span className="name">{name}</span>
-                <span className="marks" style={{ width: by === "count" ? `${(100 * ts.length) / max}%` : "100%" }}>
-                  {[...ts].sort(byMine).map((t) => <i key={t.id} style={{ background: seat(t.mine) }} />)}
-                </span>
-                <b>{by === "count" ? ts.length : avg.toFixed(1)}</b>
-              </a>
-            </li>
-          );
-        })}
-      </ol>
-      {rows.length > 0 && <p><a href={`#/top/${role}${by === "score" ? "/loved" : ""}`}>See all {ROLES[role].toLowerCase().replace("+", "and")}</a></p>}
-      {!rows.length && <p>Nobody has that many movies here. Lower the minimum or clear a filter.</p>}
+      <Rows site={site} rows={rows} by={by} />
+      {rows.length > 0 && <p><a href={`#/top/${role}${ENDINGS[by]}`}>See all {ROLES[role].toLowerCase().replace("+", "and")}</a></p>}
+      {!rows.length && <p>{by === "loved" ? "Nobody here made a 9 or a 10. Try clearing a filter." : "Nobody has that many movies here. Lower the minimum or clear a filter."}</p>}
     </section>
   );
 }

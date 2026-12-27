@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
-import { BOARDS, standings } from "./boards";
+import { BOARDS, By, ENDINGS, standings } from "./boards";
 import { OWNER } from "./config";
 import { LISTS } from "./facts";
 import { Face, Faces, Poster, Wall, imageUrl } from "./images";
-import { Pick } from "./charts";
-import { Role, Site, Title, byMine, groupBy, imdbUrl, mean, month, plural, runtime } from "./data";
+import { Pick, ROLES, Rows, Sorter } from "./charts";
+import { Job, Role, Site, Title, byMine, groupBy, imdbUrl, mean, month, plural, runtime } from "./data";
 
 const JOBS: [Role, string][] = [["director", "directed"], ["writer", "wrote"], ["producer", "produced"], ["actor", "acted in"], ["actress", "acted in"]];
 const everyone = (t: Title) => [...new Set([...t.director, ...t.actor, ...t.actress])];
@@ -96,28 +96,22 @@ function Listing({ title, lead, titles }: { title: string; lead: string; titles:
   return <header className="band"><h1>{title}</h1><p className="lead">{lead}</p><Wall titles={titles} versus /></header>;
 }
 
-/** A whole ranking: how many movies, the average, and the three best of each. */
-function Ranking({ site, id, loved }: { site: Site; id: string; loved: boolean }) {
-  const { title, one, lead, least } = BOARDS[id];
-  const rows = useMemo(() => standings(site, id, loved ? "score" : "count"), [site, id, loved]);
+/** A whole ranking, drawn like the list on the front page. */
+function Ranking({ site, id, by }: { site: Site; id: string; by: By }) {
+  const { title, one, lead } = BOARDS[id];
+  const [least, setLeast] = useState(BOARDS[id].least);
   const [shown, setShown] = useState(50);
+  const rows = useMemo(() => standings(site, id, by, least), [site, id, by, least]);
+  const show = (board: string, order: By) => location.replace(`#/top/${board}${ENDINGS[order]}`);
   return (
-    <header className="band">
+    <header className="band ranking">
       <h1>{title}</h1>
-      <p className="lead">{loved ? `Ranked by ${OWNER}'s average, for every ${one} with at least ${least} movies.` : lead}</p>
-      <Pick label="Rank by" value={loved ? "loved" : "watched"} options={{ watched: "Most watched", loved: "Best average" }} set={(v) => location.replace(`#/top/${id}${v === "loved" ? "/loved" : ""}`)} />
-      {rows.length > 0 ? <table className="ranking">
-        <thead><tr><th scope="col"><span className="hidden">Place</span></th><th scope="col">{one[0].toUpperCase() + one.slice(1)}</th><th scope="col" className="num">Movies</th><th scope="col" className="num">Average</th><th scope="col">Top 3</th></tr></thead>
-        <tbody>{rows.slice(0, shown).map((r, i) => (
-          <tr key={r.to}>
-            <td className="nth">{i + 1}</td>
-            <th scope="row"><a href={r.to}>{r.people.length > 0 && <span className="runner-faces">{r.people.map((p) => <Face key={p} site={site} p={p} />)}</span>}<span>{r.name}</span></a></th>
-            <td className="num" data-unit={r.ts.length === 1 ? " movie" : " movies"}>{r.ts.length}</td>
-            <td className="num">{r.avg.toFixed(1)}</td>
-            <td><span className="best">{[...r.ts].sort(byMine).slice(0, 3).map((t) => <a key={t.id} href={`#/film/${t.id}`} data-tip={`${t.title}\n${t.year}, ${OWNER} says ${t.mine}`} aria-label={`${t.title}, rated ${t.mine}`}><Poster t={t} /></a>)}</span></td>
-          </tr>
-        ))}</tbody>
-      </table> : <p>Nobody has that many movies yet.</p>}
+      <p className="lead">{by === "count" ? lead : by === "score" ? `Ranked by ${OWNER}'s average, for every ${one} with at least ${least} movies.` : `Ranked by how many movies ${OWNER} rated 9 or 10.`} Each mark is one movie, coloured by {OWNER}'s rating.</p>
+      <div className="row">
+        {id in ROLES && <Pick label="Role" value={id as Job} options={ROLES} set={(job) => show(job, by)} />}
+        <Sorter by={by} set={(order) => show(id, order)} least={least} setLeast={setLeast} />
+      </div>
+      {rows.length > 0 ? <Rows site={site} rows={rows.slice(0, shown)} by={by} full /> : <p>Nothing to rank yet.</p>}
       {rows.length > shown && <button className="solid" onClick={() => setShown(shown + 100)}>Show more of {rows.length.toLocaleString("en-US")}</button>}
     </header>
   );
@@ -136,7 +130,7 @@ export function Page({ site, route: [kind, id, other] }: { site: Site; route: st
       {film ? <Film key={id} site={site} t={film} />
         : kind === "person" && p >= 0 ? <Person key={id} site={site} p={p} />
         : p >= 0 && q >= 0 ? <Duo site={site} a={p} b={q} />
-        : kind === "top" && Object.hasOwn(BOARDS, id) ? <Ranking key={`${id}/${other}`} site={site} id={id} loved={other === "loved"} />
+        : kind === "top" && Object.hasOwn(BOARDS, id) ? <Ranking key={`${id}/${other}`} site={site} id={id} by={(Object.keys(ENDINGS) as By[]).find((k) => ENDINGS[k] === (other ? `/${other}` : "")) ?? "count"} />
         : list ? <Listing key={id} title={list.title} lead={list.lead} titles={list.pick(site.titles)} />
         : year.length ? <Listing key={id} title={`The movies of ${id}`} lead={`${plural(year.length, "movie")}. ${OWNER}'s average is ${average(year)}; IMDb's is ${crowd(year)}.`} titles={year} />
         : <header className="band"><h1>Nothing at this address</h1></header>}

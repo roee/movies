@@ -30,12 +30,21 @@ function places({ people, titles }: Site, id: string): Place[] {
   });
 }
 
-/** A whole ranking, by number of movies or by average. Ties go to the other measure. */
-export function standings(site: Site, id: string, by: "count" | "score"): Place[] {
-  const { least, floor } = BOARDS[id], met = new Set<string>();
+/** The ways to order a ranking, with the ending each has in the address of a ranking page. */
+export type By = "count" | "score" | "loved";
+export const ORDERS: Record<By, string> = { count: "Most movies", score: "Best average", loved: "Most 9s & 10s" };
+export const ENDINGS: Record<By, string> = { count: "", score: "/loved", loved: "/nines" };
+export const loves = (ts: Title[]) => ts.filter((t) => t.mine >= 9).length;
+const tens = (ts: Title[]) => ts.filter((t) => t.mine === 10).length;
+
+/** A whole ranking. Equal places are split by the measure that says most next: average, number of movies, or 10s. */
+export function standings(site: Site, id: string, by: By, least = BOARDS[id].least): Place[] {
+  const { floor } = BOARDS[id], met = new Set<string>();
   return places(site, id)
-    .filter((r) => r.ts.length >= (by === "score" ? least : floor))
-    .sort((a, b) => (by === "count" ? b.ts.length - a.ts.length || b.avg - a.avg : b.avg - a.avg || b.ts.length - a.ts.length))
+    .filter((r) => r.ts.length >= (by === "score" ? least : floor) && (by !== "loved" || loves(r.ts) > 0))
+    .sort((a, b) => (by === "count" ? b.ts.length - a.ts.length || b.avg - a.avg
+      : by === "score" ? b.avg - a.avg || b.ts.length - a.ts.length
+      : loves(b.ts) - loves(a.ts) || tens(b.ts) - tens(a.ts) || b.avg - a.avg))
     // Two people who direct and act for each other show up both ways round; keep the first.
     .filter(({ people }) => { const k = [...people].sort().join(); return people.length < 2 || (!met.has(k) && met.add(k)); });
 }
