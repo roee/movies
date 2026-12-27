@@ -106,7 +106,7 @@ function Ranking({ site, id, by }: { site: Site; id: string; by: By }) {
   return (
     <header className="band ranking">
       <h1>{title}</h1>
-      <p className="lead">{by === "count" ? lead : by === "score" ? `Ranked by ${OWNER}'s average, for every ${one} with at least ${least} movies.` : `Ranked by how many movies ${OWNER} rated 9 or 10.`} Each mark is one movie, coloured by {OWNER}'s rating.</p>
+      <p className="lead">{by === "count" ? lead : by === "score" ? `Ranked by ${OWNER}'s average, for every ${one} with at least ${least} movies.` : `Ranked by how many movies ${OWNER} rated ${by === "tens" ? "10" : "9 or 10"}.`} Each mark is one movie, coloured by {OWNER}'s rating.</p>
       <div className="row">
         {id in ROLES && <Pick label="Role" value={id as Job} options={ROLES} set={(job) => show(job, by)} />}
         <Sorter by={by} set={(order) => show(id, order)} least={least} setLeast={setLeast} />

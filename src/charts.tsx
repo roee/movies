@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { By, ENDINGS, ORDERS, Place, loves, standings } from "./boards";
+import { By, ENDINGS, ORDERS, Place, loves, standings, tens } from "./boards";
 import { OWNER } from "./config";
 import { Face, Poster } from "./images";
 import { Suggest } from "./Menu";
@@ -85,18 +85,18 @@ export function Rows({ site, rows, by, full }: { site: Site; rows: Place[]; by: 
   return (
     <ol className={full ? "people full" : "people"}>
       {rows.map(({ name, to, people, ts, avg }, i) => {
-        const best = [...ts].sort(byMine), nines = loves(ts);
-        const figures = [plural(ts.length, "movie"), `${avg.toFixed(1)} average`, `${nines} rated 9 or 10`];
+        const best = [...ts].sort(byMine), nines = loves(ts), top = tens(ts), bright = by === "loved" ? 9 : by === "tens" ? 10 : 0;
+        const figures = [plural(ts.length, "movie"), `${avg.toFixed(1)} average`, by === "tens" ? plural(top, "perfect 10") : `${nines} rated 9 or 10`];
         return (
           <li key={to}>
             {full && <span className="nth">{i + 1}</span>}
             <a href={to} data-tip={figures.join("\n")}>
               {people.length > 0 && <span className="runner-faces">{people.map((p) => <Face key={p} site={site} p={p} />)}</span>}
-              <span className="name">{name}{full && <small>{figures.filter((_, k) => k !== ["count", "score", "loved"].indexOf(by)).join(", ")}</small>}</span>
+              <span className="name">{name}{full && <small>{figures.filter((_, k) => k !== { count: 0, score: 1, loved: 2, tens: 2 }[by]).join(", ")}</small>}</span>
               <span className="marks" style={{ width: by === "score" ? "100%" : `${(100 * ts.length) / max}%` }}>
-                {best.map((t) => <i key={t.id} className={by === "loved" && t.mine < 9 ? "dim" : undefined} style={{ background: seat(t.mine) }} />)}
+                {best.map((t) => <i key={t.id} className={t.mine < bright ? "dim" : undefined} style={{ background: seat(t.mine) }} />)}
               </span>
-              <b>{by === "count" ? ts.length : by === "score" ? avg.toFixed(1) : nines}</b>
+              <b>{by === "count" ? ts.length : by === "score" ? avg.toFixed(1) : by === "tens" ? top : nines}</b>
             </a>
             {full && <span className="best">{best.slice(0, 3).map((t) => <a key={t.id} href={`#/film/${t.id}`} data-tip={`${t.title}\n${t.year}, ${OWNER} says ${t.mine}`} aria-label={`${t.title}, rated ${t.mine}`}><Poster t={t} /></a>)}</span>}
           </li>
@@ -121,7 +121,7 @@ export function Regulars({ site, titles }: Props) {
       </div>
       <Rows site={site} rows={rows} by={by} />
       {rows.length > 0 && <p><a href={`#/top/${role}${ENDINGS[by]}`}>See all {ROLES[role].toLowerCase().replace("+", "and")}</a></p>}
-      {!rows.length && <p>{by === "loved" ? "Nobody here made a 9 or a 10. Try clearing a filter." : "Nobody has that many movies here. Lower the minimum or clear a filter."}</p>}
+      {!rows.length && <p>{by === "loved" || by === "tens" ? "Nobody here made one that good. Try clearing a filter." : "Nobody has that many movies here. Lower the minimum or clear a filter."}</p>}
     </section>
   );
 }
