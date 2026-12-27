@@ -163,6 +163,12 @@ button.line:hover { background: var(--line); }
 .veil:hover { opacity: 0.5; }
 .card.on:has(.lead-card:hover), .card:has(.lead-card:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
 .card.ranked { grid-template-columns: minmax(0, 1fr) 196px; }
+.card.walled { grid-template-columns: minmax(0, 1fr) 258px; }
+.wall-of { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; padding-right: 12px; }
+.wall-of a { display: grid; aspect-ratio: 2 / 3; border-radius: 4px; text-decoration: none; }
+.wall-of .poster { height: 100%; min-height: 0; border-radius: 4px; }
+.wall-of a:hover, .wall-of a:focus-visible { outline: 3px solid var(--accent); }
+.wall-of .all { place-items: center; text-align: center; font: 800 16px/1 "Big Shoulders Display", Impact, sans-serif; color: var(--on-accent); background: var(--accent); }
 .lead-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; height: 100%; text-decoration: none; outline: none; }
 .runners { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0 12px 0 0; }
 .runners a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 84px; padding: 8px; border-radius: 10px; text-decoration: none; font-size: 14px; line-height: 1.25; background: color-mix(in srgb, var(--ground) 62%, transparent); }
@@ -183,7 +189,7 @@ button.line:hover { background: var(--line); }
 .ranked .shot.of2 { width: 160px; }
 .words { display: grid; gap: 4px; padding: 12px 20px; font-size: 15px; line-height: 1.3; }
 .words > span:first-child { font-weight: 600; }
-.words b { font: 800 34px/1 "Big Shoulders Display", Impact, sans-serif; padding-bottom: 0.1em; }
+.words b { font: 800 34px/1.08 "Big Shoulders Display", Impact, sans-serif; }
 .words b, .words .detail { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .extras { display: flex; gap: 6px; margin-top: 5px; overflow: hidden; }
 .extras .poster { width: 34px; flex: none; border-radius: 3px; }
@@ -263,6 +269,9 @@ footer.band { color: var(--soft); padding-block: 32px; font-size: 15px; }
 
 @media (max-width: 1040px) {
   .card.ranked { grid-template-columns: minmax(0, 1fr) 176px; }
+  .card.walled { grid-template-columns: minmax(0, 1fr) 160px; }
+  .wall-of { grid-template-columns: repeat(4, 1fr); }
+  .wall-of a:nth-child(n + 12):not(.all) { display: none; }
   .runners a { padding: 6px; gap: 8px; font-size: 13px; line-height: 1.2; }
   .shot, .ranked .shot.of2 { width: 124px; }
 }
@@ -315,6 +324,10 @@ footer.band { color: var(--soft); padding-block: 32px; font-size: 15px; }
   .card.ranked { grid-template-columns: minmax(0, 1fr); }
   .ranked .words { align-self: start; gap: 1px; }
   .ranked .extras { display: none; }
+  .card.walled { grid-template-columns: minmax(0, 1fr); }
+  .walled .words { align-self: start; gap: 1px; }
+  .wall-of { position: absolute; left: 114px; right: 8px; bottom: 8px; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0; }
+  .wall-of .all { font-size: 14px; }
   .runners { position: absolute; left: 110px; right: 6px; bottom: 6px; gap: 4px; padding: 0; }
   .runners a { grid-template-columns: minmax(0, 1fr); min-height: 30px; padding: 5px 8px; font-size: 13px; }
   .runners .runner-faces { display: none; }

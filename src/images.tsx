@@ -32,7 +32,7 @@ export function Face({ site, p }: { site: Site; p: number }) {
 
 /** Posters that open their movie's page, a screenful at a time. */
 export function Wall({ titles, versus }: { titles: Title[]; versus?: boolean }) {
-  const [shown, setShown] = useState(48);
+  const [shown, setShown] = useState(titles.length <= 72 ? 72 : 48);
   return (
     <>
       <ul className="wall">

@@ -31,7 +31,7 @@ export function Marquee({ site }: { site: Site }) {
           const d = away(i), place = ["on", "near", "far"][Math.abs(d)] ?? "";
           const still = (el: HTMLElement | null) => { if (el) el.inert = d !== 0; };
           return (
-            <div key={f.label} className={`card ${place}${f.runners?.length ? " ranked" : ""}`} style={{ "--side": Math.sign(d) } as CSSProperties}>
+            <div key={f.label} className={`card ${place}${f.runners?.length ? " ranked" : ""}${f.wall ? " walled" : ""}`} style={{ "--side": Math.sign(d) } as CSSProperties}>
               {file && <img className="backdrop" src={imageUrl(file)} alt="" />}
               <a ref={still} className="lead-card" href={f.to}>
                 <span className={`shot of${(f.people ?? f.films)!.length}`}>{f.people?.map((p) => <Face key={p} site={site} p={p} />)}{f.films?.map((t) => <Poster key={t.id} t={t} />)}</span>
@@ -48,6 +48,10 @@ export function Marquee({ site }: { site: Site }) {
                   </a></li>
                 ))}
               </ol>}
+              {f.wall && <div ref={still} className="wall-of">
+                {f.wall.films.map((t) => <a key={t.id} href={`#/film/${t.id}`} title={t.title}><Poster t={t} /></a>)}
+                <a className="all" href={f.wall.to} aria-label={`See all ${f.wall.all}`}>All {f.wall.all}</a>
+              </div>}
               {d !== 0 && <button className="veil" tabIndex={-1} aria-hidden="true" onClick={() => go(i)} />}
             </div>
           );
