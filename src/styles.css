@@ -269,11 +269,13 @@ footer.band { color: var(--soft); padding-block: 32px; font-size: 15px; }
 
 @media (max-width: 1040px) {
   .card.ranked { grid-template-columns: minmax(0, 1fr) 176px; }
+  .runners a { padding: 6px; gap: 8px; font-size: 13px; line-height: 1.2; }
+  .shot, .ranked .shot.of2 { width: 124px; }
+}
+@media (max-width: 900px) {
   .card.walled { grid-template-columns: minmax(0, 1fr) 160px; }
   .wall-of { grid-template-columns: repeat(4, 1fr); }
   .wall-of a:nth-child(n + 12):not(.all) { display: none; }
-  .runners a { padding: 6px; gap: 8px; font-size: 13px; line-height: 1.2; }
-  .shot, .ranked .shot.of2 { width: 124px; }
 }
 @media (max-width: 760px) {
   .ranking thead { display: none; }
