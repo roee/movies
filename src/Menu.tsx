@@ -3,14 +3,14 @@ import { KeyboardEvent, ReactNode, useEffect, useId, useRef, useState } from "re
 type Option = { value: string; text: string; note?: string; icon?: ReactNode };
 
 /** What both controls below share: the open list, the highlighted row, and closing on a click elsewhere. */
-function useList(size: number) {
+export function useList(size: number, wide = 270) {
   const box = useRef<HTMLDivElement>(null), id = useId();
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const [side, setSide] = useState("");
   const show = (start: number) => {
     const r = box.current!.getBoundingClientRect(), below = innerHeight - r.bottom;
-    setSide(`${below < 300 && r.top > below ? " up" : ""}${r.left + 270 > document.documentElement.clientWidth ? " end" : ""}`);
+    setSide(`${below < 300 && r.top > below ? " up" : ""}${r.left + wide > document.documentElement.clientWidth ? " end" : ""}`);
     setAt(Math.max(0, start));
     setOpen(true);
   };
@@ -30,7 +30,7 @@ function useList(size: number) {
   return { box, id, open, setOpen, at, setAt, side, show, move };
 }
 
-function Options({ list, options, value, label, choose }: { list: ReturnType<typeof useList>; options: Option[]; value: string; label: string; choose: (o: Option) => void }) {
+export function Options({ list, options, value, label, choose }: { list: ReturnType<typeof useList>; options: Option[]; value: string; label: string; choose: (o: Option) => void }) {
   return (
     <ul className={`options${list.side}`} id={list.id} role="listbox" aria-label={label}>
       {options.map((o, i) => (

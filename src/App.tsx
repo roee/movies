@@ -4,6 +4,7 @@ import { Auditorium } from "./Auditorium";
 import { Breakdown, Decades, Degrees, Regulars, Versus } from "./charts";
 import { OWNER, REPO } from "./config";
 import { Menu } from "./Menu";
+import { Search } from "./Search";
 import { Wall } from "./images";
 import { Marquee } from "./Marquee";
 import { Page } from "./pages";
@@ -142,6 +143,7 @@ export function App() {
       <header className="band opening">
         <div className="top">
           <h1>{OWNER} has rated {count(site.titles.length)} movies. Every one gets a seat.</h1>
+          <Search site={site} />
           <Palettes tens={tens} value={palette} set={(id) => { setPalette(id); savePalette(id); }} />
         </div>
         <Marquee site={site} />

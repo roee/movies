@@ -4,6 +4,7 @@ import { OWNER } from "./config";
 import { LISTS } from "./facts";
 import { Face, Faces, Poster, Wall, imageUrl } from "./images";
 import { Pick, ROLES, Rows, Sorter } from "./charts";
+import { Search } from "./Search";
 import { Job, Role, Site, Title, byMine, groupBy, imdbUrl, mean, month, plural, runtime } from "./data";
 
 const JOBS: [Role, string][] = [["director", "directed"], ["writer", "wrote"], ["producer", "produced"], ["actor", "acted in"], ["actress", "acted in"]];
@@ -126,7 +127,7 @@ export function Page({ site, route: [kind, id, other] }: { site: Site; route: st
   const list = kind === "list" && Object.hasOwn(LISTS, id) ? LISTS[id] : null;
   return (
     <>
-      <nav className="band back"><a href="#/">All of {OWNER}'s movies</a></nav>
+      <nav className="band back"><a href="#/">All of {OWNER}'s movies</a><Search site={site} /></nav>
       {film ? <Film key={id} site={site} t={film} />
         : kind === "person" && p >= 0 ? <Person key={id} site={site} p={p} />
         : p >= 0 && q >= 0 ? <Duo site={site} a={p} b={q} />
